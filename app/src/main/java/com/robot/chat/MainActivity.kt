@@ -74,9 +74,30 @@ class MainActivity : Activity() {
     private var lastAudioAt = 0L
     private var reconnects = 0
 
+    // ----- Chế độ học -----
+    private var mode = MODE_CHAT
+    private var lesson: Lesson? = null
+    private var teachPrompt: String? = null
+    private val transcript = StringBuilder()
+    private var endRequested = false
+    private var finishing = false
+    private lateinit var progress: Progress
+    private fun isLearning() = mode == MODE_LESSON || mode == MODE_PLACEMENT || mode == MODE_REVIEW
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        progress = Progress(this)
+        mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_CHAT
+        when (mode) {
+            MODE_PLACEMENT -> teachPrompt = TeachPrompts.placement()
+            MODE_REVIEW -> teachPrompt = TeachPrompts.review(progress.mistakesText(12), progress.level)
+            MODE_LESSON -> {
+                lesson = Curriculum.lesson(this, intent.getIntExtra(EXTRA_LESSON, 1))
+                lesson?.let { teachPrompt = TeachPrompts.lesson(it, progress.level, progress.learnerNotes, progress.mistakesText(4)) }
+                if (lesson == null) mode = MODE_CHAT
+            }
+        }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -98,14 +119,43 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(dp(16), dp(10), dp(16), dp(16))
         }
+        if (isLearning()) {
+            root.addView(TextView(this).apply {
+                setTextColor(0xFFFFD45C.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                gravity = Gravity.CENTER
+                setPadding(dp(16), dp(12), dp(16), 0)
+                text = when (mode) {
+                    MODE_PLACEMENT -> "Kiểm tra trình độ đầu vào"
+                    MODE_REVIEW -> "Ôn tập lỗi sai"
+                    else -> "Bài ${lesson?.id}: ${lesson?.title}"
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
         root.addView(face, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        root.addView(subtitle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(200)))
+        lesson?.let { l ->
+            val card = TextView(this).apply {
+                setTextColor(0xFFDDE4F5.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                setBackgroundColor(0xFF141C33.toInt())
+                text = l.card()
+            }
+            root.addView(ScrollView(this).apply { addView(card) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)).apply { setMargins(dp(12), 0, dp(12), 0) })
+        }
+        root.addView(subtitle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(if (isLearning()) 150 else 200)))
         root.addView(hintView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
 
         face.setOnClickListener { if (active) stopConversation() else startConversation() }
         face.setOnLongClickListener { showSettings(); true }
         hintView.setOnClickListener {
+            if (isLearning()) {
+                finishLearning()
+                return@setOnClickListener
+            }
             prefs.edit().putBoolean("english", !english()).apply()
             stopConversation()
             gemini = null
@@ -150,11 +200,23 @@ class MainActivity : Activity() {
 
         face.mood = RobotFaceView.Mood.SLEEPING
         updateHint()
-        subtitle.text = if (english()) "Hey! I'm Robo. Tap me and let's practise English." else "Ê, tớ là Robo đây! Chạm vào tớ để tán gẫu nhé."
-        if (apiKey().isBlank()) showSettings()
+        subtitle.text = when {
+            isLearning() -> "Chạm vào tớ để bắt đầu buổi học nhé!"
+            english() -> "Hey! I'm Robo. Tap me and let's practise English."
+            else -> "Ê, tớ là Robo đây! Chạm vào tớ để tán gẫu nhé."
+        }
+        if (apiKey().isBlank() || mode == MODE_SETTINGS) showSettings()
     }
 
     private fun updateHint() {
+        if (isLearning()) {
+            hintView.text = "⏹  Kết thúc buổi học và chấm điểm"
+            hintView.setTextColor(Color.WHITE)
+            hintView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            hintView.setBackgroundColor(0xFF2A3A66.toInt())
+            hintView.setPadding(dp(16), dp(14), dp(16), dp(14))
+            return
+        }
         hintView.text = (if (english()) "Chế độ: Luyện tiếng Anh" else "Chế độ: Tiếng Việt") +
             " (chạm để đổi)\nChạm robot để nói • Nhấn giữ robot để cài đặt"
     }
@@ -225,7 +287,7 @@ class MainActivity : Activity() {
         if (liveBargeIn) enterCommMode()
         stream.start(liveBargeIn)
         val mySession = session
-        val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english()), liveListenerFor(mySession))
+        val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english(), teachPrompt, !isLearning()), liveListenerFor(mySession))
         live = s
         s.start(liveModels())
     }
@@ -236,6 +298,7 @@ class MainActivity : Activity() {
 
     private fun liveReady(model: String) {
         prefs.edit().putString("liveModel", model).apply()
+        flushExchange()
         liveUser.clear()
         liveRobot.clear()
         robotTurnDone = true
@@ -248,6 +311,7 @@ class MainActivity : Activity() {
 
     private fun liveUserText(text: String) {
         if (robotTurnDone) {
+            flushExchange()
             liveUser.clear()
             liveRobot.clear()
             robotTurnDone = false
@@ -270,6 +334,7 @@ class MainActivity : Activity() {
         robotTurnDone = false
         liveRobot.append(text)
         lastActivity = SystemClock.uptimeMillis()
+        if (isLearning() && isEndPhrase(liveRobot.toString())) endRequested = true
         face.mood = moodFor(liveRobot.toString())
         renderLive()
     }
@@ -289,6 +354,10 @@ class MainActivity : Activity() {
         if (live == null) return
         face.speaking = false
         face.mouthLevel = -1f
+        if (endRequested) {
+            finishLearning()
+            return
+        }
         lastActivity = SystemClock.uptimeMillis()
         val mySession = session
         main.postDelayed({
@@ -346,7 +415,7 @@ class MainActivity : Activity() {
             liveMic.stop()
             live?.close()
             live = null
-            val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english()), liveListenerFor(session))
+            val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english(), teachPrompt, !isLearning()), liveListenerFor(session))
             live = s
             s.start(liveModels())
         } else {
@@ -438,7 +507,7 @@ class MainActivity : Activity() {
         face.mood = RobotFaceView.Mood.THINKING
         face.level = 0f
         subtitle.text = if (english()) "Hmm, let me think…" else "Để tớ nghĩ xíu…"
-        val client = gemini ?: GeminiClient(apiKey(), model(), english(), voice()).also { gemini = it }
+        val client = gemini ?: GeminiClient(apiKey(), model(), english(), voice(), teachPrompt).also { gemini = it }
         val mySession = session
         worker.execute {
             val reply = try {
@@ -479,6 +548,10 @@ class MainActivity : Activity() {
 
     private fun showReply(reply: Reply) {
         face.mood = reply.mood
+        if (isLearning()) {
+            transcript.append("Learner: ").append(reply.heard).append("\nRobo: ").append(reply.text).append('\n')
+            if (isEndPhrase(reply.text)) endRequested = true
+        }
         val sb = SpannableStringBuilder()
         if (reply.heard.isNotBlank()) appendHeard(sb, reply.heard)
         sb.append(reply.text)
@@ -502,6 +575,10 @@ class MainActivity : Activity() {
     private fun afterSpeaking() {
         face.speaking = false
         face.mouthLevel = -1f
+        if (endRequested) {
+            finishLearning()
+            return
+        }
         if (active) {
             val mySession = session
             main.postDelayed({ if (active && session == mySession) listen() }, 350)
@@ -529,11 +606,134 @@ class MainActivity : Activity() {
         stopConversation(message, RobotFaceView.Mood.ERROR)
     }
 
+    // ---------------- Kết thúc buổi học và chấm điểm ----------------
+
+    private fun isEndPhrase(text: String): Boolean {
+        val t = text.lowercase()
+        return "bài học hôm nay kết thúc" in t || "bài kiểm tra kết thúc" in t
+    }
+
+    private fun flushExchange() {
+        if (!isLearning()) return
+        val u = liveUser.toString().trim()
+        val r = liveRobot.toString().trim()
+        if (u.isEmpty() && r.isEmpty()) return
+        transcript.append("Learner: ").append(u).append("\nRobo: ").append(r).append('\n')
+        liveUser.clear()
+        liveRobot.clear()
+    }
+
+    private fun finishLearning() {
+        if (finishing) return
+        flushExchange()
+        endRequested = false
+        if (active) stopConversation("Buổi học đã xong!", RobotFaceView.Mood.HAPPY)
+        val text = transcript.toString().trim()
+        if (!text.contains("Learner: ") || text.replace(Regex("Learner: \\s*\\n"), "").length < 40) {
+            AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Chưa có gì để chấm")
+                .setMessage("Cậu chưa nói gì trong buổi này nên tớ chưa chấm được. Thoát nhé?")
+                .setPositiveButton("Thoát") { _, _ -> finish() }
+                .setNegativeButton("Học tiếp", null)
+                .show()
+            return
+        }
+        finishing = true
+        val waiting = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Robo đang chấm bài…")
+            .setMessage("Đợi tớ vài giây nhé.")
+            .setCancelable(false)
+            .show()
+        val kind = when (mode) {
+            MODE_PLACEMENT -> "Bài kiểm tra trình độ đầu vào"
+            MODE_REVIEW -> "Buổi ôn tập lỗi sai"
+            else -> "Bài học"
+        }
+        val title = lesson?.let { "Bài ${it.id}: ${it.title}" }.orEmpty()
+        val client = GeminiClient(apiKey(), model(), false, voice())
+        worker.execute {
+            val result = runCatching { client.evaluate(TeachPrompts.evaluation(kind, text.takeLast(30000), title)) }
+            main.post {
+                waiting.dismiss()
+                finishing = false
+                result.onSuccess { showResult(it) }.onFailure { e ->
+                    AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                        .setTitle("Chưa chấm được")
+                        .setMessage(e.message ?: "Có lỗi xảy ra.")
+                        .setPositiveButton("Thử lại") { _, _ -> finishLearning() }
+                        .setNegativeButton("Thoát") { _, _ -> finish() }
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun showResult(r: org.json.JSONObject) {
+        val score = r.optInt("score", 0).coerceIn(0, 100)
+        val mistakes = r.optJSONArray("mistakes")
+        val level = r.optString("level").trim()
+        val notes = r.optString("notes").trim()
+        progress.markStudiedToday()
+        when (mode) {
+            MODE_PLACEMENT -> {
+                if (level.isNotEmpty()) progress.level = level
+                progress.startLesson = r.optInt("start_lesson", 1).coerceIn(1, Curriculum.lessons(this).size)
+                progress.placementDone = true
+                if (notes.isNotEmpty()) progress.learnerNotes = notes
+            }
+            MODE_REVIEW -> {
+                progress.clearMistakes()
+                if (notes.isNotEmpty()) progress.learnerNotes = notes
+            }
+            else -> {
+                lesson?.let { progress.saveScore(it.id, score) }
+                if (notes.isNotEmpty()) progress.learnerNotes = notes
+                if (level.isNotEmpty() && progress.level.isBlank()) progress.level = level
+            }
+        }
+        progress.addMistakes(mistakes)
+
+        val sb = StringBuilder()
+        if (mode == MODE_PLACEMENT) {
+            sb.append("Trình độ của cậu: ").append(level.ifEmpty { "A0" }).append('\n')
+            sb.append("Bắt đầu học từ: Bài ").append(progress.startLesson).append("\n\n")
+        } else {
+            sb.append("Điểm: ").append(score).append("/100").append(if (score >= 60) "  ✅ Đạt" else "  ❌ Cần học lại").append("\n\n")
+        }
+        sb.append(r.optString("summary")).append('\n')
+        if (mistakes != null && mistakes.length() > 0) {
+            sb.append("\nLỗi cần nhớ:\n")
+            for (i in 0 until mistakes.length()) {
+                val m = mistakes.optJSONObject(i) ?: continue
+                sb.append("✗ ").append(m.optString("wrong")).append("\n✓ ").append(m.optString("right"))
+                val n = m.optString("note")
+                if (n.isNotBlank()) sb.append("\n   ").append(n)
+                sb.append("\n\n")
+            }
+        }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle(if (mode == MODE_PLACEMENT) "Kết quả kiểm tra" else "Kết quả buổi học")
+            .setMessage(sb.toString().trim())
+            .setCancelable(false)
+            .setPositiveButton("Xong") { _, _ -> finish() }
+            .show()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (isLearning() && transcript.isNotEmpty() || isLearning() && liveUser.isNotEmpty()) {
+            finishLearning()
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
+    }
+
     // ---------------- Cài đặt ----------------
 
     private fun apiKey(): String = prefs.getString("key", "").orEmpty()
     private fun model(): String = prefs.getString("model", DEFAULT_MODEL).orEmpty().ifBlank { DEFAULT_MODEL }
-    private fun english(): Boolean = prefs.getBoolean("english", false)
+    private fun english(): Boolean = !isLearning() && prefs.getBoolean("english", false)
     private fun voice(): String = prefs.getString("voice", "Puck").orEmpty().ifBlank { "Puck" }
 
     private fun label(text: String) = TextView(this).apply {
@@ -654,6 +854,13 @@ class MainActivity : Activity() {
         private const val REQ_MIC = 1
         private const val DEFAULT_MODEL = "gemini-2.5-flash"
         private const val IDLE_MS = 90_000L
+        const val EXTRA_MODE = "mode"
+        const val EXTRA_LESSON = "lesson"
+        const val MODE_CHAT = "chat"
+        const val MODE_LESSON = "lesson"
+        const val MODE_PLACEMENT = "placement"
+        const val MODE_REVIEW = "review"
+        const val MODE_SETTINGS = "settings"
         private val BG = 0xFF0B1020.toInt()
     }
 }

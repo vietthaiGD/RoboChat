@@ -24,7 +24,8 @@ class GeminiClient(
     private val apiKey: String,
     private val model: String,
     private val englishMode: Boolean,
-    private val voice: String
+    private val voice: String,
+    private val personaOverride: String? = null
 ) {
     private val history = ArrayList<JSONObject>()
     private var working: Pair<String, Boolean>? = null
@@ -34,7 +35,7 @@ class GeminiClient(
 
     private fun systemPrompt(): String {
         val now = SimpleDateFormat("EEEE, dd/MM/yyyy HH:mm", Locale("vi", "VN")).format(Date())
-        val persona = if (englishMode) """
+        val persona = personaOverride ?: if (englishMode) """
             You are Robo, a cheeky, witty, slightly sassy male robot who is the user's English speaking buddy.
             The user is Vietnamese and is practising spoken English. It is now $now.
             - Reply in natural, casual spoken English (B1 level), 1 to 3 short sentences, like a fun friend, with playful teasing and humour but never mean.
@@ -99,6 +100,33 @@ class GeminiClient(
                     history.add(textMessage("model", "HEARD: ${reply.heard}\nMOOD: ${reply.mood.name}\nREPLY: ${reply.text}"))
                 }
                 return reply
+            }
+            lastCode = code
+            lastResp = resp
+            if (code != 429 && code != 404) break
+        }
+        throw IOException(errorMessage(lastCode, lastResp))
+    }
+
+    // ---------------- Chấm bài (trả về JSON) ----------------
+
+    @Throws(IOException::class)
+    fun evaluate(prompt: String): JSONObject {
+        val body = JSONObject()
+            .put("contents", JSONArray().put(textMessage("user", prompt)))
+            .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
+        var lastCode = 0
+        var lastResp = ""
+        for (m in (listOf(model) + FALLBACK_MODELS).distinct()) {
+            val (code, resp) = post(m, body, 90000)
+            if (code in 200..299) {
+                val raw = extractText(resp)
+                val start = raw.indexOf('{')
+                val end = raw.lastIndexOf('}')
+                if (start >= 0 && end > start) {
+                    try { return JSONObject(raw.substring(start, end + 1)) } catch (_: Exception) {}
+                }
+                throw IOException("AI chấm bài trả về sai định dạng.")
             }
             lastCode = code
             lastResp = resp

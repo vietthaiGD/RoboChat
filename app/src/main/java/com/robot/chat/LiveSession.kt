@@ -154,15 +154,15 @@ class LiveSession(
             "gemini-live-2.5-flash-preview"
         )
 
-        fun buildSetup(voice: String, english: Boolean): JSONObject = JSONObject()
+        fun buildSetup(voice: String, english: Boolean, promptOverride: String? = null, search: Boolean = true): JSONObject = JSONObject()
             .put("generationConfig", JSONObject()
                 .put("responseModalities", JSONArray().put("AUDIO"))
                 .put("speechConfig", JSONObject()
                     .put("voiceConfig", JSONObject()
                         .put("prebuiltVoiceConfig", JSONObject().put("voiceName", voice)))))
             .put("systemInstruction", JSONObject()
-                .put("parts", JSONArray().put(JSONObject().put("text", livePrompt(english)))))
-            .put("tools", JSONArray().put(JSONObject().put("googleSearch", JSONObject())))
+                .put("parts", JSONArray().put(JSONObject().put("text", promptOverride ?: livePrompt(english)))))
+            .put("tools", if (search) JSONArray().put(JSONObject().put("googleSearch", JSONObject())) else JSONArray())
             .put("inputAudioTranscription", JSONObject())
             .put("outputAudioTranscription", JSONObject())
             .put("contextWindowCompression", JSONObject().put("slidingWindow", JSONObject()))
