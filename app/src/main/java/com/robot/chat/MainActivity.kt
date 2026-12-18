@@ -6,6 +6,10 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Build
+import android.os.SystemClock
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,6 +25,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -30,6 +35,7 @@ import android.widget.TextView
 import android.widget.Toast
 import java.util.Locale
 import java.util.concurrent.Executors
+import kotlin.math.max
 
 class MainActivity : Activity() {
 
@@ -52,6 +58,21 @@ class MainActivity : Activity() {
 
     /** Tăng mỗi lần dừng, để bỏ qua kết quả cũ trả về muộn. */
     private var session = 0
+
+    // ----- Chế độ Live (thời gian thực) -----
+    @Volatile private var live: LiveSession? = null
+    private lateinit var liveMic: LiveMic
+    private lateinit var stream: StreamPlayer
+    private var liveUnavailable = false
+    private var inCommMode = false
+    @Volatile private var liveBargeIn = true
+    private val liveUser = StringBuilder()
+    private val liveRobot = StringBuilder()
+    private var robotTurnDone = true
+    private var lastActivity = 0L
+    private var lastUserTextAt = 0L
+    private var lastAudioAt = 0L
+    private var reconnects = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,6 +133,19 @@ class MainActivity : Activity() {
             onDone = { main.post { afterSpeaking() } }
         )
 
+        liveMic = LiveMic(
+            onChunk = { pcm, lv ->
+                val s = live
+                if (s != null && (liveBargeIn || !stream.playing)) s.sendAudio(pcm)
+                main.post { if (!face.speaking) face.level = lv }
+            },
+            onError = { msg -> main.post { showError(msg) } }
+        )
+        stream = StreamPlayer(
+            onLevel = { lv -> main.post { face.mouthLevel = lv } },
+            onDrained = { main.post { onRobotFinishedSpeaking() } }
+        )
+
         tts = TextToSpeech(this) { status -> main.post { onTtsInit(status) } }
 
         face.mood = RobotFaceView.Mood.SLEEPING
@@ -169,8 +203,226 @@ class MainActivity : Activity() {
         }
         active = true
         session++
+        reconnects = 0
+        if (liveEnabled() && !liveUnavailable) startLive() else listen()
+    }
+
+    // ================= CHẾ ĐỘ LIVE =================
+
+    private fun liveEnabled() = prefs.getBoolean("live", true)
+    private fun bargeIn() = prefs.getBoolean("bargeIn", true)
+
+    private fun liveModels(): List<String> {
+        val saved = prefs.getString("liveModel", "").orEmpty()
+        return (listOf(saved).filter { it.isNotBlank() } + LiveSession.DEFAULT_MODELS).distinct()
+    }
+
+    private fun startLive() {
+        face.mood = RobotFaceView.Mood.THINKING
+        face.speaking = false
+        subtitle.text = if (english()) "Waking up…" else "Đợi tớ khởi động tí…"
+        liveBargeIn = bargeIn()
+        if (liveBargeIn) enterCommMode()
+        stream.start(liveBargeIn)
+        val mySession = session
+        val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english()), liveListenerFor(mySession))
+        live = s
+        s.start(liveModels())
+    }
+
+    private fun post(mySession: Int, block: () -> Unit) {
+        main.post { if (session == mySession && active) block() }
+    }
+
+    private fun liveReady(model: String) {
+        prefs.edit().putString("liveModel", model).apply()
+        liveUser.clear()
+        liveRobot.clear()
+        robotTurnDone = true
+        face.mood = RobotFaceView.Mood.LISTENING
+        if (reconnects == 0) subtitle.text = if (english()) "I'm here! Say something." else "Tớ đây! Nói gì đi nào."
+        lastActivity = SystemClock.uptimeMillis()
+        liveMic.start(liveBargeIn)
+        scheduleIdleCheck(session)
+    }
+
+    private fun liveUserText(text: String) {
+        if (robotTurnDone) {
+            liveUser.clear()
+            liveRobot.clear()
+            robotTurnDone = false
+        }
+        liveUser.append(text)
+        val now = SystemClock.uptimeMillis()
+        lastUserTextAt = now
+        lastActivity = now
+        if (!face.speaking) face.mood = RobotFaceView.Mood.LISTENING
+        renderLive()
+        val mySession = session
+        main.postDelayed({
+            if (session == mySession && active && lastAudioAt < lastUserTextAt && !stream.playing &&
+                SystemClock.uptimeMillis() - lastUserTextAt >= 800
+            ) face.mood = RobotFaceView.Mood.THINKING
+        }, 850)
+    }
+
+    private fun liveRobotText(text: String) {
+        robotTurnDone = false
+        liveRobot.append(text)
+        lastActivity = SystemClock.uptimeMillis()
+        face.mood = moodFor(liveRobot.toString())
+        renderLive()
+    }
+
+    private fun liveAudioArrived() {
+        val now = SystemClock.uptimeMillis()
+        lastAudioAt = now
+        lastActivity = now
+        if (!face.speaking) {
+            face.speaking = true
+            face.mouthLevel = 0f
+            face.mood = moodFor(liveRobot.toString())
+        }
+    }
+
+    private fun onRobotFinishedSpeaking() {
+        if (live == null) return
+        face.speaking = false
+        face.mouthLevel = -1f
+        lastActivity = SystemClock.uptimeMillis()
+        val mySession = session
+        main.postDelayed({
+            if (session == mySession && active && !stream.playing) face.mood = RobotFaceView.Mood.LISTENING
+        }, 700)
+    }
+
+    private fun renderLive() {
+        val sb = SpannableStringBuilder()
+        val user = liveUser.toString().trim()
+        if (user.isNotEmpty()) appendHeard(sb, user)
+        sb.append(liveRobot.toString().trim())
+        subtitle.text = sb
+        val layout = subtitle.layout
+        if (layout != null) {
+            val overflow = layout.height - (subtitle.height - subtitle.paddingTop - subtitle.paddingBottom)
+            subtitle.scrollTo(0, max(0, overflow))
+        }
+    }
+
+    private fun moodFor(text: String): RobotFaceView.Mood {
+        val t = text.lowercase()
+        return when {
+            listOf("để tớ tra", "để tớ xem", "let me check", "hold on").any { it in t } && t.length < 60 -> RobotFaceView.Mood.THINKING
+            listOf("xin lỗi", "tiếc", "buồn", "sorry", "sad", "unfortunately").any { it in t } -> RobotFaceView.Mood.SAD
+            listOf("wow", "trời", "thật á", "really?", "no way", "what?!", "ồ").any { it in t } -> RobotFaceView.Mood.SURPRISED
+            else -> RobotFaceView.Mood.HAPPY
+        }
+    }
+
+    private fun scheduleIdleCheck(mySession: Int) {
+        main.postDelayed({
+            if (session != mySession || !active || live == null) return@postDelayed
+            if (!stream.playing && SystemClock.uptimeMillis() - lastActivity > IDLE_MS) {
+                stopConversation(
+                    if (english()) "You went quiet, so I'm napping. Tap to wake me up!" else "Cậu im lâu quá nên tớ đi ngủ đây. Chạm để gọi tớ dậy nhé!",
+                    RobotFaceView.Mood.SLEEPING
+                )
+            } else scheduleIdleCheck(mySession)
+        }, 5000)
+    }
+
+    private fun liveFailed(reason: String) {
+        cleanupLive()
+        liveUnavailable = true
+        toast(
+            "Chế độ nhanh (Live) chưa dùng được: ${reason.take(150)}\nTớ chuyển sang chế độ thường."
+        )
         listen()
     }
+
+    private fun liveClosed(reason: String) {
+        if (reconnects < 3) {
+            reconnects++
+            liveMic.stop()
+            live?.close()
+            live = null
+            val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english()), liveListenerFor(session))
+            live = s
+            s.start(liveModels())
+        } else {
+            showError("Mất kết nối với AI: ${reason.take(150)}")
+        }
+    }
+
+    private fun liveListenerFor(mySession: Int) = object : LiveSession.Listener {
+        override fun onReady(model: String) = post(mySession) { liveReady(model) }
+        override fun onUserText(text: String) = post(mySession) { liveUserText(text) }
+        override fun onRobotText(text: String) = post(mySession) { liveRobotText(text) }
+        override fun onAudio(pcm: ByteArray, rate: Int) {
+            stream.enqueue(pcm)
+            post(mySession) { liveAudioArrived() }
+        }
+        override fun onInterrupted() {
+            stream.flush()
+            post(mySession) { robotTurnDone = true }
+        }
+        override fun onTurnComplete() = post(mySession) {
+            robotTurnDone = true
+            lastActivity = SystemClock.uptimeMillis()
+        }
+        override fun onFailed(reason: String) = post(mySession) { liveFailed(reason) }
+        override fun onClosed(reason: String) = post(mySession) { liveClosed(reason) }
+    }
+
+    private fun cleanupLive() {
+        liveMic.stop()
+        live?.close()
+        live = null
+        stream.stop()
+        exitCommMode()
+    }
+
+    /** Chế độ "cuộc gọi" để điện thoại tự khử tiếng vọng, phát qua loa ngoài. */
+    private fun enterCommMode() {
+        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        try {
+            am.mode = AudioManager.MODE_IN_COMMUNICATION
+            if (Build.VERSION.SDK_INT >= 31) {
+                val hasHeadset = am.availableCommunicationDevices.any {
+                    it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET || it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        it.type == AudioDeviceInfo.TYPE_USB_HEADSET || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                }
+                if (!hasHeadset) {
+                    am.availableCommunicationDevices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                        ?.let { am.setCommunicationDevice(it) }
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                if (!am.isWiredHeadsetOn) am.isSpeakerphoneOn = true
+            }
+            volumeControlStream = AudioManager.STREAM_VOICE_CALL
+            inCommMode = true
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun exitCommMode() {
+        if (!inCommMode) return
+        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        try {
+            if (Build.VERSION.SDK_INT >= 31) am.clearCommunicationDevice()
+            else {
+                @Suppress("DEPRECATION")
+                am.isSpeakerphoneOn = false
+            }
+            am.mode = AudioManager.MODE_NORMAL
+        } catch (_: Exception) {
+        }
+        volumeControlStream = AudioManager.USE_DEFAULT_STREAM_TYPE
+        inCommMode = false
+    }
+
+    // ================= CHẾ ĐỘ THƯỜNG (dự phòng) =================
 
     private fun listen() {
         player.stop()
@@ -262,6 +514,7 @@ class MainActivity : Activity() {
     ) {
         active = false
         session++
+        cleanupLive()
         recorder.stop()
         player.stop()
         tts?.stop()
@@ -323,11 +576,22 @@ class MainActivity : Activity() {
             setText(model())
             setSingleLine(true)
         }
+        val liveBox = CheckBox(this).apply {
+            text = "Chế độ nhanh (Gemini Live): trò chuyện thời gian thực"
+            isChecked = liveEnabled()
+        }
+        val bargeBox = CheckBox(this).apply {
+            text = "Cho phép nói chen ngắt lời robot (phát loa ngoài kiểu cuộc gọi; tắt nếu robot tự ngắt lời mình)"
+            isChecked = bargeIn()
+        }
 
         box.addView(info)
         box.addView(keyInput)
         box.addView(label("Chế độ"))
         box.addView(modeGroup)
+        box.addView(label("Tốc độ"))
+        box.addView(liveBox)
+        box.addView(bargeBox)
         box.addView(label("Giọng robot (giọng AI của Google)"))
         box.addView(voiceGroup)
         box.addView(label("Model AI (để mặc định nếu không chắc)"))
@@ -344,7 +608,10 @@ class MainActivity : Activity() {
                     .putString("model", modelInput.text.toString().trim().ifEmpty { DEFAULT_MODEL })
                     .putBoolean("english", modeGroup.checkedRadioButtonId == 1002)
                     .putString("voice", chosenVoice)
+                    .putBoolean("live", liveBox.isChecked)
+                    .putBoolean("bargeIn", bargeBox.isChecked)
                     .apply()
+                liveUnavailable = false
                 stopConversation()
                 gemini = null
                 applyTtsLanguage()
@@ -371,6 +638,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        cleanupLive()
         recorder.stop()
         player.stop()
         tts?.shutdown()
@@ -385,6 +653,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_MIC = 1
         private const val DEFAULT_MODEL = "gemini-2.5-flash"
+        private const val IDLE_MS = 90_000L
         private val BG = 0xFF0B1020.toInt()
     }
 }
