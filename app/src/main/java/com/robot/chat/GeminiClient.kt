@@ -40,15 +40,52 @@ class GeminiClient(private val apiKey: String, private val model: String) {
         while (history.size > 20) history.removeAt(0)
         while (history.isNotEmpty() && history[0].optString("role") != "user") history.removeAt(0)
 
+        // Thử lần lượt: model đã chọn, rồi các model dự phòng; có tìm kiếm Google trước, không có sau.
+        val attempts = ArrayList<Pair<String, Boolean>>()
+        working?.let { attempts.add(it) }
+        val models = (listOf(model) + FALLBACK_MODELS).distinct()
+        for (m in models) attempts.add(m to true)
+        for (m in models) attempts.add(m to false)
+
+        var lastCode = 0
+        var lastResp = ""
+        for ((m, search) in attempts.distinct()) {
+            val (code, resp) = try {
+                post(m, search)
+            } catch (e: IOException) {
+                history.removeAt(history.size - 1)
+                throw IOException("Không kết nối được internet. Kiểm tra mạng rồi thử lại nhé.")
+            }
+            if (code in 200..299) {
+                val text = extractText(resp)
+                if (text.isBlank()) {
+                    history.removeAt(history.size - 1)
+                    throw IOException("AI không trả lời câu này. Bạn thử hỏi cách khác nhé.")
+                }
+                working = m to search
+                history.add(message("model", text))
+                return text
+            }
+            lastCode = code
+            lastResp = resp
+            // 429 = hết quota model này, 404 = model không tồn tại: thử phương án khác
+            if (code != 429 && code != 404) break
+        }
+        history.removeAt(history.size - 1)
+        throw IOException(errorMessage(lastCode, lastResp))
+    }
+
+    /** Phương án (model, có tìm kiếm) chạy được lần gần nhất. */
+    private var working: Pair<String, Boolean>? = null
+
+    private fun post(m: String, search: Boolean): Pair<Int, String> {
         val body = JSONObject()
             .put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt()))))
             .put("contents", JSONArray(history))
-            .put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
+        if (search) body.put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
 
-        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+        val url = URL("https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent")
         val conn = url.openConnection() as HttpURLConnection
-        var code = 0
-        var resp = ""
         try {
             conn.requestMethod = "POST"
             conn.connectTimeout = 15000
@@ -57,28 +94,13 @@ class GeminiClient(private val apiKey: String, private val model: String) {
             conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             conn.setRequestProperty("x-goog-api-key", apiKey)
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            code = conn.responseCode
+            val code = conn.responseCode
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            resp = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-        } catch (e: IOException) {
-            history.removeAt(history.size - 1)
-            throw IOException("Không kết nối được internet. Kiểm tra mạng rồi thử lại nhé.")
+            val resp = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            return code to resp
         } finally {
             conn.disconnect()
         }
-
-        if (code !in 200..299) {
-            history.removeAt(history.size - 1)
-            throw IOException(errorMessage(code, resp))
-        }
-
-        val text = extractText(resp)
-        if (text.isBlank()) {
-            history.removeAt(history.size - 1)
-            throw IOException("AI không trả lời câu này. Bạn thử hỏi cách khác nhé.")
-        }
-        history.add(message("model", text))
-        return text
     }
 
     private fun extractText(resp: String): String {
@@ -103,13 +125,20 @@ class GeminiClient(private val apiKey: String, private val model: String) {
             code == 400 && detail.contains("API key", ignoreCase = true) ->
                 "API key không hợp lệ. Nhấn giữ vào robot để nhập lại."
             code == 401 || code == 403 -> "API key không có quyền. Nhấn giữ vào robot để kiểm tra lại."
-            code == 404 -> "Không tìm thấy model \"$model\". Nhấn giữ vào robot để đổi tên model."
-            code == 429 -> "Đã hết lượt dùng miễn phí tạm thời. Đợi một lúc rồi thử lại nhé."
+            code == 404 -> "Không tìm thấy model AI nào dùng được. Chi tiết: ${detail.take(200)}"
+            code == 429 -> "Google báo hết lượt miễn phí cho key này (lỗi 429). Chi tiết: ${detail.take(300)}"
             code >= 500 -> "Máy chủ AI đang bận. Thử lại sau ít phút nhé."
             else -> "Lỗi AI ($code). $detail".trim()
         }
     }
 }
+
+private val FALLBACK_MODELS = listOf(
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest"
+)
 
 private val MOOD_TAG = Regex("""\[(HAPPY|SAD|SURPRISED|THINKING|NEUTRAL)]""", RegexOption.IGNORE_CASE)
 

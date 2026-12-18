@@ -336,7 +336,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_MIC = 1
-        private const val DEFAULT_MODEL = "gemini-flash-latest"
+        private const val DEFAULT_MODEL = "gemini-2.5-flash"
         private val BG = 0xFF0B1020.toInt()
     }
 }
