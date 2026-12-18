@@ -32,8 +32,12 @@ class RobotFaceView @JvmOverloads constructor(
     /** true khi robot đang nói: miệng nhép theo. */
     var speaking = false
 
-    /** Âm lượng micro (dB) từ SpeechRecognizer, dùng cho hiệu ứng sóng âm. */
+    /** Âm lượng micro 0..1, dùng cho hiệu ứng sóng âm khi nghe. */
     var level = 0f
+
+    /** Độ to giọng robot 0..1 khi đang phát; -1 = tự nhép miệng theo nhịp. */
+    var mouthLevel = -1f
+    private var smoothMouth = 0f
 
     private val t0 = SystemClock.uptimeMillis()
     private var smoothLevel = 0f
@@ -95,7 +99,7 @@ class RobotFaceView @JvmOverloads constructor(
         val hh = s * 0.31f
 
         // Sóng âm khi đang nghe
-        smoothLevel += ((level.coerceIn(0f, 10f) / 10f) - smoothLevel) * 0.25f
+        smoothLevel += (level.coerceIn(0f, 1f) - smoothLevel) * 0.25f
         if (mood == Mood.LISTENING) {
             ringPaint.strokeWidth = s * 0.008f
             for (i in 0 until 3) {
@@ -220,7 +224,12 @@ class RobotFaceView @JvmOverloads constructor(
     private fun drawMouth(c: Canvas, x: Float, y: Float, s: Float, t: Float) {
         val mw = s * 0.11f
         if (speaking) {
-            val open = 0.3f + 0.7f * abs(sin(t * 11f)) * (0.6f + 0.4f * abs(sin(t * 3.7f)))
+            val open = if (mouthLevel >= 0f) {
+                smoothMouth += (mouthLevel.coerceIn(0f, 1f) - smoothMouth) * 0.5f
+                0.12f + 0.88f * smoothMouth
+            } else {
+                0.3f + 0.7f * abs(sin(t * 11f)) * (0.6f + 0.4f * abs(sin(t * 3.7f)))
+            }
             val mh = s * 0.08f * open
             rect.set(x - mw * 0.8f, y - mh / 2f, x + mw * 0.8f, y + mh / 2f)
             c.drawRoundRect(rect, mh / 2f, mh / 2f, eyePaint)
