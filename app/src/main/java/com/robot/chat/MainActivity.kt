@@ -68,6 +68,7 @@ class MainActivity : Activity() {
     @Volatile private var liveBargeIn = true
     private val liveUser = StringBuilder()
     private val liveRobot = StringBuilder()
+    private val gate = NoiseGate()
     private var robotTurnDone = true
     private var lastActivity = 0L
     private var lastUserTextAt = 0L
@@ -82,7 +83,9 @@ class MainActivity : Activity() {
     private var endRequested = false
     private var finishing = false
     private lateinit var progress: Progress
-    private fun isLearning() = mode == MODE_LESSON || mode == MODE_PLACEMENT || mode == MODE_REVIEW
+    private fun isLearning() = mode == MODE_LESSON || mode == MODE_PLACEMENT || mode == MODE_REVIEW ||
+        mode == MODE_LESSON_REVIEW || mode == MODE_DAILY
+    private var dailyJson: org.json.JSONObject? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,10 +95,24 @@ class MainActivity : Activity() {
         when (mode) {
             MODE_PLACEMENT -> teachPrompt = TeachPrompts.placement()
             MODE_REVIEW -> teachPrompt = TeachPrompts.review(progress.mistakesText(12), progress.level)
-            MODE_LESSON -> {
+            MODE_LESSON, MODE_LESSON_REVIEW -> {
                 lesson = Curriculum.lesson(this, intent.getIntExtra(EXTRA_LESSON, 1))
-                lesson?.let { teachPrompt = TeachPrompts.lesson(it, progress.level, progress.learnerNotes, progress.mistakesText(4)) }
+                lesson?.let {
+                    teachPrompt = if (mode == MODE_LESSON)
+                        TeachPrompts.lesson(it, progress.level, progress.learnerNotes, progress.mistakesText(4))
+                    else
+                        TeachPrompts.lessonReview(it, progress.level, progress.learnerNotes, progress.mistakesText(3), progress.reviewCount(it.id))
+                    vocabulary = (it.vocab.map { p -> p.first } + it.phrases.map { p -> p.first }).distinct()
+                }
                 if (lesson == null) mode = MODE_CHAT
+            }
+            MODE_DAILY -> {
+                dailyJson = progress.dailyWords()
+                val d = dailyJson
+                if (d == null) mode = MODE_CHAT else {
+                    teachPrompt = TeachPrompts.dailyPractice(d, progress.level)
+                    vocabulary = TeachPrompts.dailyWordList(d)
+                }
             }
         }
 
@@ -129,18 +146,24 @@ class MainActivity : Activity() {
                 text = when (mode) {
                     MODE_PLACEMENT -> "Kiểm tra trình độ đầu vào"
                     MODE_REVIEW -> "Ôn tập lỗi sai"
+                    MODE_DAILY -> "✨ Từ vựng hôm nay"
+                    MODE_LESSON_REVIEW -> "🔁 Ôn tập Bài ${lesson?.id}: ${lesson?.title}"
                     else -> "Bài ${lesson?.id}: ${lesson?.title}"
                 }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         root.addView(face, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        lesson?.let { l ->
+        val cardText = when {
+            mode == MODE_DAILY -> dailyJson?.let { TeachPrompts.dailyCard(it) }
+            else -> lesson?.card()
+        }
+        cardText?.let { ct ->
             val card = TextView(this).apply {
                 setTextColor(0xFFDDE4F5.toInt())
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 setPadding(dp(14), dp(10), dp(14), dp(10))
                 setBackgroundColor(0xFF141C33.toInt())
-                text = l.card()
+                text = ct
             }
             root.addView(ScrollView(this).apply { addView(card) },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)).apply { setMargins(dp(12), 0, dp(12), 0) })
@@ -184,9 +207,15 @@ class MainActivity : Activity() {
         )
 
         liveMic = LiveMic(
-            onChunk = { pcm, lv ->
+            onChunk = { pcm, rms ->
                 val s = live
-                if (s != null && (liveBargeIn || !stream.playing)) s.sendAudio(pcm)
+                if (s != null) {
+                    val robotTalking = stream.playing
+                    val out = gate.process(pcm, rms, robotTalking)
+                    if (!liveBargeIn && robotTalking) s.sendAudio(ByteArray(pcm.size))
+                    else out.forEach { s.sendAudio(it) }
+                }
+                val lv = (rms / 3000.0).toFloat().coerceIn(0f, 1f)
                 main.post { if (!face.speaking) face.level = lv }
             },
             onError = { msg -> main.post { showError(msg) } }
@@ -287,17 +316,41 @@ class MainActivity : Activity() {
         if (liveBargeIn) enterCommMode()
         stream.start(liveBargeIn)
         val mySession = session
-        val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english(), teachPrompt, !isLearning()), liveListenerFor(mySession))
+        val s = LiveSession(apiKey(), liveListenerFor(mySession))
         live = s
-        s.start(liveModels())
+        s.start(liveAttempts())
     }
 
     private fun post(mySession: Int, block: () -> Unit) {
         main.post { if (session == mySession && active) block() }
     }
 
-    private fun liveReady(model: String) {
+    private fun liveAttempts(): List<Pair<String, org.json.JSONObject>> {
+        val langs = if (english() || isLearning()) listOf("en-US", "vi-VN") else listOf("vi-VN", "en-US")
+        fun setup(variant: Int) = LiveSession.buildSetup(
+            voice(), english(), teachPrompt, !isLearning(), variant, langs, vocabulary, patient = isLearning()
+        )
+        val full = setup(0)
+        val basic = setup(1)
+        val models = liveModels()
+        val list = ArrayList<Pair<String, org.json.JSONObject>>()
+        // Model đã chạy được: thử bản đầy đủ rồi bản cơ bản; sau đó các model khác
+        list.add(models[0] to full)
+        list.add(models[0] to basic)
+        for (m in models.drop(1)) list.add(m to full)
+        for (m in models.drop(1)) list.add(m to basic)
+        return list
+    }
+
+    /** Từ cần nhận diện chính xác (từ vựng bài học / từ trong ngày). */
+    private var vocabulary: List<String> = emptyList()
+
+    private fun noiseStrength() = prefs.getInt("noise", 1)
+
+    private fun liveReady(model: String, variant: Int) {
         prefs.edit().putString("liveModel", model).apply()
+        gate.reset()
+        gate.strength = noiseStrength()
         flushExchange()
         liveUser.clear()
         liveRobot.clear()
@@ -367,7 +420,7 @@ class MainActivity : Activity() {
 
     private fun renderLive() {
         val sb = SpannableStringBuilder()
-        val user = liveUser.toString().trim()
+        val user = cleanHeard(liveUser.toString().trim())
         if (user.isNotEmpty()) appendHeard(sb, user)
         sb.append(liveRobot.toString().trim())
         subtitle.text = sb
@@ -415,16 +468,16 @@ class MainActivity : Activity() {
             liveMic.stop()
             live?.close()
             live = null
-            val s = LiveSession(apiKey(), LiveSession.buildSetup(voice(), english(), teachPrompt, !isLearning()), liveListenerFor(session))
+            val s = LiveSession(apiKey(), liveListenerFor(session))
             live = s
-            s.start(liveModels())
+            s.start(liveAttempts())
         } else {
             showError("Mất kết nối với AI: ${reason.take(150)}")
         }
     }
 
     private fun liveListenerFor(mySession: Int) = object : LiveSession.Listener {
-        override fun onReady(model: String) = post(mySession) { liveReady(model) }
+        override fun onReady(model: String, setupIndex: Int) = post(mySession) { liveReady(model, setupIndex) }
         override fun onUserText(text: String) = post(mySession) { liveUserText(text) }
         override fun onRobotText(text: String) = post(mySession) { liveRobotText(text) }
         override fun onAudio(pcm: ByteArray, rate: Int) {
@@ -541,7 +594,7 @@ class MainActivity : Activity() {
 
     private fun appendHeard(sb: SpannableStringBuilder, heard: String) {
         val start = sb.length
-        sb.append(if (english()) "You: " else "Cậu: ").append(heard).append("\n")
+        sb.append(if (english()) "You: " else "Cậu: ").append(cleanHeard(heard)).append("\n")
         sb.setSpan(ForegroundColorSpan(0xFF8FA0C8.toInt()), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(RelativeSizeSpan(0.72f), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
@@ -549,7 +602,7 @@ class MainActivity : Activity() {
     private fun showReply(reply: Reply) {
         face.mood = reply.mood
         if (isLearning()) {
-            transcript.append("Learner: ").append(reply.heard).append("\nRobo: ").append(reply.text).append('\n')
+            transcript.append("Learner: ").append(cleanHeard(reply.heard)).append("\nRobo: ").append(reply.text).append('\n')
             if (isEndPhrase(reply.text)) endRequested = true
         }
         val sb = SpannableStringBuilder()
@@ -608,6 +661,18 @@ class MainActivity : Activity() {
 
     // ---------------- Kết thúc buổi học và chấm điểm ----------------
 
+    /**
+     * Người học chỉ nói tiếng Anh hoặc tiếng Việt. Nếu bộ chép lời ra chữ Thái, Trung, Hàn...
+     * thì đó là tiếng Anh phát âm chưa chuẩn: không hiện chữ lạ nữa.
+     */
+    private fun cleanHeard(text: String): String {
+        if (text.isEmpty()) return text
+        val foreign = FOREIGN_SCRIPT.findAll(text).count()
+        if (foreign == 0) return text
+        val kept = text.replace(FOREIGN_SCRIPT, "").replace(Regex("\\s+"), " ").trim()
+        return if (kept.length >= 3) "$kept (…chưa rõ)" else "(phát âm chưa rõ, Robo đang đoán ý cậu…)"
+    }
+
     private fun isEndPhrase(text: String): Boolean {
         val t = text.lowercase()
         return "bài học hôm nay kết thúc" in t || "bài kiểm tra kết thúc" in t
@@ -615,7 +680,7 @@ class MainActivity : Activity() {
 
     private fun flushExchange() {
         if (!isLearning()) return
-        val u = liveUser.toString().trim()
+        val u = cleanHeard(liveUser.toString().trim())
         val r = liveRobot.toString().trim()
         if (u.isEmpty() && r.isEmpty()) return
         transcript.append("Learner: ").append(u).append("\nRobo: ").append(r).append('\n')
@@ -647,6 +712,8 @@ class MainActivity : Activity() {
         val kind = when (mode) {
             MODE_PLACEMENT -> "Bài kiểm tra trình độ đầu vào"
             MODE_REVIEW -> "Buổi ôn tập lỗi sai"
+            MODE_LESSON_REVIEW -> "Buổi ôn tập phản xạ của bài đã học"
+            MODE_DAILY -> "Buổi học từ vựng trong ngày"
             else -> "Bài học"
         }
         val title = lesson?.let { "Bài ${it.id}: ${it.title}" }.orEmpty()
@@ -685,8 +752,19 @@ class MainActivity : Activity() {
                 progress.clearMistakes()
                 if (notes.isNotEmpty()) progress.learnerNotes = notes
             }
+            MODE_LESSON_REVIEW -> {
+                lesson?.let { progress.markLessonStudied(it.id, score >= 60, isReview = true) }
+                if (notes.isNotEmpty()) progress.learnerNotes = notes
+            }
+            MODE_DAILY -> {
+                progress.markDailyDone()
+                dailyJson?.let { progress.addLearnedWords(TeachPrompts.dailyWordList(it)) }
+            }
             else -> {
-                lesson?.let { progress.saveScore(it.id, score) }
+                lesson?.let {
+                    progress.saveScore(it.id, score)
+                    progress.markLessonStudied(it.id, score >= 60, isReview = false)
+                }
                 if (notes.isNotEmpty()) progress.learnerNotes = notes
                 if (level.isNotEmpty() && progress.level.isBlank()) progress.level = level
             }
@@ -780,6 +858,11 @@ class MainActivity : Activity() {
             text = "Chế độ nhanh (Gemini Live): trò chuyện thời gian thực"
             isChecked = liveEnabled()
         }
+        val noiseGroup = RadioGroup(this)
+        listOf("Nhẹ (phòng yên tĩnh)", "Vừa (khuyên dùng)", "Mạnh (nơi ồn: quán cà phê, ngoài đường)").forEachIndexed { i, t ->
+            noiseGroup.addView(RadioButton(this).apply { id = 3000 + i; text = t })
+        }
+        noiseGroup.check(3000 + noiseStrength())
         val bargeBox = CheckBox(this).apply {
             text = "Cho phép nói chen ngắt lời robot (phát loa ngoài kiểu cuộc gọi; tắt nếu robot tự ngắt lời mình)"
             isChecked = bargeIn()
@@ -792,6 +875,8 @@ class MainActivity : Activity() {
         box.addView(label("Tốc độ"))
         box.addView(liveBox)
         box.addView(bargeBox)
+        box.addView(label("Lọc tiếng ồn (chống bị tiếng ồn ngắt lời)"))
+        box.addView(noiseGroup)
         box.addView(label("Giọng robot (giọng AI của Google)"))
         box.addView(voiceGroup)
         box.addView(label("Model AI (để mặc định nếu không chắc)"))
@@ -810,6 +895,7 @@ class MainActivity : Activity() {
                     .putString("voice", chosenVoice)
                     .putBoolean("live", liveBox.isChecked)
                     .putBoolean("bargeIn", bargeBox.isChecked)
+                    .putInt("noise", (noiseGroup.checkedRadioButtonId - 3000).coerceIn(0, 2))
                     .apply()
                 liveUnavailable = false
                 stopConversation()
@@ -854,6 +940,8 @@ class MainActivity : Activity() {
         private const val REQ_MIC = 1
         private const val DEFAULT_MODEL = "gemini-2.5-flash"
         private const val IDLE_MS = 90_000L
+        /** Các hệ chữ không phải Latin/tiếng Việt: Thái, Lào, Khmer, Myanmar, Trung, Nhật, Hàn, Kirin, Ả Rập, Hebrew, Devanagari... */
+        private val FOREIGN_SCRIPT = Regex("[\\u0400-\\u04FF\\u0590-\\u06FF\\u0900-\\u0DFF\\u0E00-\\u0EFF\\u1000-\\u109F\\u1780-\\u17FF\\u3040-\\u30FF\\u3400-\\u9FFF\\uAC00-\\uD7AF]")
         const val EXTRA_MODE = "mode"
         const val EXTRA_LESSON = "lesson"
         const val MODE_CHAT = "chat"
@@ -861,6 +949,8 @@ class MainActivity : Activity() {
         const val MODE_PLACEMENT = "placement"
         const val MODE_REVIEW = "review"
         const val MODE_SETTINGS = "settings"
+        const val MODE_LESSON_REVIEW = "lessonReview"
+        const val MODE_DAILY = "daily"
         private val BG = 0xFF0B1020.toInt()
     }
 }

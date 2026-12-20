@@ -33,6 +33,10 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".DailyActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".LearnActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

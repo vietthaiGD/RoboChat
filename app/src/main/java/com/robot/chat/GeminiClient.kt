@@ -53,7 +53,7 @@ class GeminiClient(
             When a question needs real or fresh facts (news, weather, prices, events, numbers), use Google Search.
             No markdown, no lists, no emoji, no links.
             The user's message arrives as an audio recording. ALWAYS answer in exactly this format:
-            HEARD: <exact transcription of what the user said, in the language they used; write (none) if there is no speech>
+            HEARD: <transcription of what the user said, written ONLY in English or Vietnamese (the user never speaks any other language; unclear speech is mispronounced English, so write the closest English words they meant followed by (?)); write (none) if there is no speech>
             MOOD: <one of HAPPY, SAD, SURPRISED, THINKING, NEUTRAL>
             REPLY: <what you say back>
         """.trimIndent()

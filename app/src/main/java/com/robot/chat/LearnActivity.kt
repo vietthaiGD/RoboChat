@@ -58,6 +58,11 @@ class LearnActivity : Activity() {
             }
         })
 
+        list.addView(action(
+            if (progress.dailyDoneToday()) "✨  Từ vựng hôm nay  ✅" else "✨  Từ vựng hôm nay",
+            "5 từ thú vị chủ đề \"${TeachPrompts.dailyTheme()}\", có phiên âm, mẹo nhớ, luyện với Robo.", 0xFF6B4B1F.toInt()
+        ) { startActivity(Intent(this, DailyActivity::class.java)) })
+
         if (!progress.placementDone) {
             list.addView(action("🎯  Làm bài kiểm tra đầu vào (khoảng 5 phút)",
                 "Robo hỏi vài câu từ dễ đến khó để xếp bạn vào đúng bài. Nên làm trước khi học.", 0xFF8A4B1F.toInt()) {
@@ -68,6 +73,13 @@ class LearnActivity : Activity() {
             val l = lessons[next - 1]
             list.addView(action("▶  Học tiếp: Bài ${l.id} – ${l.title}", l.goal, 0xFF1F6B4B.toInt()) {
                 open(MainActivity.MODE_LESSON, l.id)
+            })
+        }
+
+        progress.dueReview(lessons)?.let { due ->
+            list.addView(action("🔁  Ôn bài đến hạn: Bài ${due.id} – ${due.title}",
+                "Đã đến lúc ôn lại để không quên. Mỗi lần ôn là một tình huống hội thoại mới.", 0xFF1F4F6B.toInt()) {
+                open(MainActivity.MODE_LESSON_REVIEW, due.id)
             })
         }
 
@@ -90,8 +102,9 @@ class LearnActivity : Activity() {
                 list.addView(text(currentUnit, 16f, 0xFFFFD45C.toInt(), bold = true).apply { setPadding(dp(4), dp(18), 0, dp(6)) })
             }
             val sc = progress.score(l.id)
+            val reviews = progress.reviewCount(l.id)
             val status = when {
-                sc >= 60 -> "✅ $sc"
+                sc >= 60 -> "✅ $sc" + if (reviews > 0) " · ôn $reviews" else ""
                 sc >= 0 -> "🟡 $sc"
                 else -> "○"
             }
@@ -100,7 +113,7 @@ class LearnActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 addView(text("Bài ${l.id}. ${l.title}", 15f, Color.WHITE), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(text(status, 14f, 0xFFC8D0E8.toInt()))
-                setOnClickListener { open(MainActivity.MODE_LESSON, l.id) }
+                setOnClickListener { lessonClicked(l, sc) }
             })
         }
 
@@ -115,6 +128,19 @@ class LearnActivity : Activity() {
         startActivity(Intent(this, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_MODE, mode)
             .putExtra(MainActivity.EXTRA_LESSON, lessonId))
+    }
+
+    private fun lessonClicked(l: Lesson, score: Int) {
+        if (score < 0) {
+            open(MainActivity.MODE_LESSON, l.id)
+            return
+        }
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("Bài ${l.id}: ${l.title}")
+            .setItems(arrayOf("🔁  Ôn tập – hội thoại mới để luyện phản xạ", "📖  Học lại từ đầu")) { _, which ->
+                open(if (which == 0) MainActivity.MODE_LESSON_REVIEW else MainActivity.MODE_LESSON, l.id)
+            }
+            .show()
     }
 
     private fun showMistakes() {

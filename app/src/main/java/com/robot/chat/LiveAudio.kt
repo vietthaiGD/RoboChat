@@ -27,9 +27,20 @@ private fun rmsLevel(buf: ByteArray, off: Int, len: Int, scale: Double): Float {
     return (sqrt(sum / n) / scale).toFloat().coerceIn(0f, 1f)
 }
 
+private fun rmsRaw(buf: ByteArray): Double {
+    var sum = 0.0
+    var i = 0
+    while (i + 1 < buf.size) {
+        val s = ((buf[i + 1].toInt() shl 8) or (buf[i].toInt() and 0xFF)).toShort().toDouble()
+        sum += s * s
+        i += 2
+    }
+    return sqrt(sum / (buf.size / 2).coerceAtLeast(1))
+}
+
 /** Thu micro liên tục (16 kHz), có khử tiếng vọng để robot không tự nghe giọng mình. */
 class LiveMic(
-    private val onChunk: (ByteArray, Float) -> Unit,
+    private val onChunk: (ByteArray, Double) -> Unit,   // PCM + độ to (RMS)
     private val onError: (String) -> Unit
 ) {
     @Volatile private var gen = 0
@@ -83,7 +94,7 @@ class LiveMic(
                     read += n
                 }
                 if (read < buf.size) break
-                onChunk(buf.copyOf(), rmsLevel(buf, 0, buf.size, 3000.0))
+                onChunk(buf.copyOf(), rmsRaw(buf))
             }
         } catch (e: Exception) {
             if (gen == my) onError("Lỗi micro: ${e.message}")
