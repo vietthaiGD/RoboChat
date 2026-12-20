@@ -26,12 +26,20 @@ class NoiseGate {
 
     /** Trả về các đoạn cần gửi đi (tiếng nói thật, hoặc im lặng thay cho tiếng ồn). */
     fun process(pcm: ByteArray, rms: Double, robotSpeaking: Boolean): List<ByteArray> {
+        // Khi robot đang im lặng nghe: gửi nguyên âm thanh để nhạy nhất (trừ mức "Mạnh").
+        if (!robotSpeaking && strength < 2) {
+            floor = if (rms < floor) floor * 0.85 + rms * 0.15 else floor + (rms - floor) * 0.01
+            open = false
+            loudRun = 0
+            preRoll.clear()
+            return listOf(pcm)
+        }
         if (!open) {
             // Mức ồn nền: giảm nhanh khi yên tĩnh, tăng chậm khi ồn kéo dài
             floor = if (rms < floor) floor * 0.85 + rms * 0.15 else floor + (rms - floor) * 0.01
         }
-        val k = when (strength) { 0 -> 1.8; 1 -> 2.6; else -> 3.6 } * (if (robotSpeaking) 1.8 else 1.0)
-        val minAbs = when (strength) { 0 -> 250.0; 1 -> 420.0; else -> 700.0 } * (if (robotSpeaking) 1.5 else 1.0)
+        val k = when (strength) { 0 -> 2.0; 1 -> 2.6; else -> 3.2 } * (if (robotSpeaking) 1.6 else 1.0)
+        val minAbs = when (strength) { 0 -> 300.0; 1 -> 450.0; else -> 600.0 } * (if (robotSpeaking) 1.4 else 1.0)
         val threshold = max(floor * k, minAbs)
         val loud = rms > threshold
 
@@ -39,7 +47,7 @@ class NoiseGate {
             preRoll.addLast(pcm)
             if (preRoll.size > 7) preRoll.removeFirst()
             loudRun = if (loud) loudRun + 1 else 0
-            val need = if (robotSpeaking) 5 else 3 // 200 ms khi robot đang nói, 120 ms khi im
+            val need = if (robotSpeaking) 4 else 2 // 160 ms khi robot đang nói, 80 ms khi im
             if (loudRun >= need) {
                 open = true
                 hang = HANG

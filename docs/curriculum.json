@@ -1,0 +1,2224 @@
+{
+ "title": "Robo English – Giao tiếp từ con số 0",
+ "levels": "A0 → A2",
+ "lessons": [
+  {
+   "id": 1,
+   "unit": "Unit 1 – Làm quen",
+   "title": "Chào hỏi và giới thiệu tên",
+   "goal": "Chào hỏi, nói tên mình và hỏi tên người khác",
+   "vocab": [
+    {
+     "en": "hello",
+     "vi": "xin chào"
+    },
+    {
+     "en": "hi",
+     "vi": "chào (thân mật)"
+    },
+    {
+     "en": "good morning",
+     "vi": "chào buổi sáng"
+    },
+    {
+     "en": "good afternoon",
+     "vi": "chào buổi chiều"
+    },
+    {
+     "en": "good evening",
+     "vi": "chào buổi tối"
+    },
+    {
+     "en": "name",
+     "vi": "tên"
+    },
+    {
+     "en": "nice to meet you",
+     "vi": "rất vui được gặp bạn"
+    },
+    {
+     "en": "goodbye",
+     "vi": "tạm biệt"
+    },
+    {
+     "en": "see you",
+     "vi": "hẹn gặp lại"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Hi, I'm Thai.",
+     "vi": "Chào, tôi là Thái."
+    },
+    {
+     "en": "My name is Thai.",
+     "vi": "Tên tôi là Thái."
+    },
+    {
+     "en": "What's your name?",
+     "vi": "Bạn tên là gì?"
+    },
+    {
+     "en": "Nice to meet you.",
+     "vi": "Rất vui được gặp bạn."
+    },
+    {
+     "en": "Nice to meet you too.",
+     "vi": "Tôi cũng rất vui được gặp bạn."
+    },
+    {
+     "en": "See you later!",
+     "vi": "Hẹn gặp lại sau nhé!"
+    }
+   ],
+   "grammar": "I am = I'm; What is = What's. Câu hỏi tên: What's your name?",
+   "pronunciation": "Âm cuối /m/ trong 'name', 'I'm'; nối âm 'Nice to meet you'",
+   "roleplay": "Gặp một người bạn mới ở quán cà phê: chào, giới thiệu tên, hỏi tên, chào tạm biệt"
+  },
+  {
+   "id": 2,
+   "unit": "Unit 1 – Làm quen",
+   "title": "Đến từ đâu, sống ở đâu",
+   "goal": "Nói quê quán, nơi đang sống và hỏi người khác",
+   "vocab": [
+    {
+     "en": "country",
+     "vi": "đất nước"
+    },
+    {
+     "en": "city",
+     "vi": "thành phố"
+    },
+    {
+     "en": "Vietnam",
+     "vi": "Việt Nam"
+    },
+    {
+     "en": "Vietnamese",
+     "vi": "người/tiếng Việt"
+    },
+    {
+     "en": "from",
+     "vi": "từ"
+    },
+    {
+     "en": "live",
+     "vi": "sống"
+    },
+    {
+     "en": "Hanoi",
+     "vi": "Hà Nội"
+    },
+    {
+     "en": "Ho Chi Minh City",
+     "vi": "TP. Hồ Chí Minh"
+    },
+    {
+     "en": "hometown",
+     "vi": "quê nhà"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Where are you from?",
+     "vi": "Bạn đến từ đâu?"
+    },
+    {
+     "en": "I'm from Vietnam.",
+     "vi": "Tôi đến từ Việt Nam."
+    },
+    {
+     "en": "Where do you live?",
+     "vi": "Bạn sống ở đâu?"
+    },
+    {
+     "en": "I live in Ho Chi Minh City.",
+     "vi": "Tôi sống ở TP. Hồ Chí Minh."
+    },
+    {
+     "en": "My hometown is Hue.",
+     "vi": "Quê tôi ở Huế."
+    },
+    {
+     "en": "How about you?",
+     "vi": "Còn bạn thì sao?"
+    }
+   ],
+   "grammar": "be from (đến từ) – I'm from…; live in + thành phố. Câu hỏi với Where.",
+   "pronunciation": "Âm /v/ trong 'live', 'Vietnam' (không đọc thành /b/ hay /z/)",
+   "roleplay": "Nói chuyện với một du khách nước ngoài: hỏi họ đến từ đâu và giới thiệu quê mình"
+  },
+  {
+   "id": 3,
+   "unit": "Unit 1 – Làm quen",
+   "title": "Nghề nghiệp",
+   "goal": "Nói mình làm nghề gì, hỏi nghề của người khác",
+   "vocab": [
+    {
+     "en": "job",
+     "vi": "công việc"
+    },
+    {
+     "en": "work",
+     "vi": "làm việc"
+    },
+    {
+     "en": "teacher",
+     "vi": "giáo viên"
+    },
+    {
+     "en": "engineer",
+     "vi": "kỹ sư"
+    },
+    {
+     "en": "driver",
+     "vi": "tài xế"
+    },
+    {
+     "en": "student",
+     "vi": "học sinh, sinh viên"
+    },
+    {
+     "en": "office worker",
+     "vi": "nhân viên văn phòng"
+    },
+    {
+     "en": "business owner",
+     "vi": "chủ kinh doanh"
+    },
+    {
+     "en": "company",
+     "vi": "công ty"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What do you do?",
+     "vi": "Bạn làm nghề gì?"
+    },
+    {
+     "en": "I'm an engineer.",
+     "vi": "Tôi là kỹ sư."
+    },
+    {
+     "en": "I work for a small company.",
+     "vi": "Tôi làm cho một công ty nhỏ."
+    },
+    {
+     "en": "I work in Da Nang.",
+     "vi": "Tôi làm việc ở Đà Nẵng."
+    },
+    {
+     "en": "Do you like your job?",
+     "vi": "Bạn có thích công việc của mình không?"
+    },
+    {
+     "en": "Yes, I do. / Not really.",
+     "vi": "Có. / Không hẳn."
+    }
+   ],
+   "grammar": "a/an + nghề: a teacher, an engineer (an trước nguyên âm). work for + công ty, work in + nơi chốn.",
+   "pronunciation": "Trọng âm: ENgineer → engiNEER (nhấn âm cuối), TEAcher",
+   "roleplay": "Ở một bữa tiệc, hỏi và trả lời về công việc"
+  },
+  {
+   "id": 4,
+   "unit": "Unit 1 – Làm quen",
+   "title": "Số đếm, tuổi, số điện thoại",
+   "goal": "Đếm 0–100, nói tuổi, đọc số điện thoại",
+   "vocab": [
+    {
+     "en": "zero",
+     "vi": "số 0"
+    },
+    {
+     "en": "thirteen",
+     "vi": "13"
+    },
+    {
+     "en": "thirty",
+     "vi": "30"
+    },
+    {
+     "en": "fifteen",
+     "vi": "15"
+    },
+    {
+     "en": "fifty",
+     "vi": "50"
+    },
+    {
+     "en": "hundred",
+     "vi": "trăm"
+    },
+    {
+     "en": "age",
+     "vi": "tuổi"
+    },
+    {
+     "en": "phone number",
+     "vi": "số điện thoại"
+    },
+    {
+     "en": "old",
+     "vi": "già, (bao nhiêu) tuổi"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "How old are you?",
+     "vi": "Bạn bao nhiêu tuổi?"
+    },
+    {
+     "en": "I'm thirty-five years old.",
+     "vi": "Tôi 35 tuổi."
+    },
+    {
+     "en": "What's your phone number?",
+     "vi": "Số điện thoại của bạn là gì?"
+    },
+    {
+     "en": "It's oh-nine-oh, one-two-three…",
+     "vi": "Là 090 123…"
+    },
+    {
+     "en": "Can you say that again?",
+     "vi": "Bạn nói lại được không?"
+    },
+    {
+     "en": "Sorry, how do you spell that?",
+     "vi": "Xin lỗi, đánh vần thế nào?"
+    }
+   ],
+   "grammar": "Tuổi: I'm + số (+ years old). Đọc số điện thoại từng số một, số 0 thường đọc là 'oh'.",
+   "pronunciation": "Phân biệt thirTEEN (nhấn cuối, âm dài) và THIRty (nhấn đầu)",
+   "roleplay": "Đăng ký thẻ thành viên ở cửa hàng: nói tên, tuổi, số điện thoại"
+  },
+  {
+   "id": 5,
+   "unit": "Unit 1 – Làm quen",
+   "title": "Ôn tập: cuộc trò chuyện làm quen",
+   "goal": "Nói liền một đoạn giới thiệu bản thân và hỏi lại người khác",
+   "vocab": [
+    {
+     "en": "introduce",
+     "vi": "giới thiệu"
+    },
+    {
+     "en": "myself",
+     "vi": "bản thân tôi"
+    },
+    {
+     "en": "married",
+     "vi": "đã kết hôn"
+    },
+    {
+     "en": "single",
+     "vi": "độc thân"
+    },
+    {
+     "en": "really",
+     "vi": "thật sao"
+    },
+    {
+     "en": "great",
+     "vi": "tuyệt"
+    },
+    {
+     "en": "too",
+     "vi": "cũng"
+    },
+    {
+     "en": "and you?",
+     "vi": "còn bạn?"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Let me introduce myself.",
+     "vi": "Để tôi giới thiệu bản thân."
+    },
+    {
+     "en": "I'm Thai, I'm from Vietnam and I'm an engineer.",
+     "vi": "Tôi là Thái, đến từ Việt Nam, làm kỹ sư."
+    },
+    {
+     "en": "Really? That's great!",
+     "vi": "Thật à? Hay quá!"
+    },
+    {
+     "en": "Me too!",
+     "vi": "Tôi cũng vậy!"
+    },
+    {
+     "en": "It was nice talking to you.",
+     "vi": "Nói chuyện với bạn rất vui."
+    },
+    {
+     "en": "Have a nice day!",
+     "vi": "Chúc một ngày tốt lành!"
+    }
+   ],
+   "grammar": "Ôn: I'm / my / your; câu hỏi What, Where, How old.",
+   "pronunciation": "Ngữ điệu xuống ở cuối câu kể, lên ở câu hỏi Yes/No",
+   "roleplay": "Làm quen hoàn chỉnh với một đồng nghiệp mới người nước ngoài trong 2 phút"
+  },
+  {
+   "id": 6,
+   "unit": "Unit 2 – Cuộc sống hằng ngày",
+   "title": "Gia đình",
+   "goal": "Giới thiệu các thành viên trong gia đình",
+   "vocab": [
+    {
+     "en": "family",
+     "vi": "gia đình"
+    },
+    {
+     "en": "father",
+     "vi": "bố"
+    },
+    {
+     "en": "mother",
+     "vi": "mẹ"
+    },
+    {
+     "en": "wife",
+     "vi": "vợ"
+    },
+    {
+     "en": "husband",
+     "vi": "chồng"
+    },
+    {
+     "en": "son",
+     "vi": "con trai"
+    },
+    {
+     "en": "daughter",
+     "vi": "con gái"
+    },
+    {
+     "en": "brother",
+     "vi": "anh/em trai"
+    },
+    {
+     "en": "sister",
+     "vi": "chị/em gái"
+    },
+    {
+     "en": "children",
+     "vi": "con cái"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "I have a small family.",
+     "vi": "Tôi có một gia đình nhỏ."
+    },
+    {
+     "en": "There are four people in my family.",
+     "vi": "Nhà tôi có bốn người."
+    },
+    {
+     "en": "I have two children.",
+     "vi": "Tôi có hai con."
+    },
+    {
+     "en": "Do you have any brothers or sisters?",
+     "vi": "Bạn có anh chị em không?"
+    },
+    {
+     "en": "My son is ten years old.",
+     "vi": "Con trai tôi 10 tuổi."
+    },
+    {
+     "en": "Her name is Lan.",
+     "vi": "Tên cô ấy là Lan."
+    }
+   ],
+   "grammar": "have / has (He has…). Sở hữu: my, your, his, her. Số nhiều: child → children.",
+   "pronunciation": "Âm /ð/ trong 'father', 'mother', 'brother' – đặt đầu lưỡi giữa hai răng",
+   "roleplay": "Cho bạn xem ảnh gia đình và giới thiệu từng người"
+  },
+  {
+   "id": 7,
+   "unit": "Unit 2 – Cuộc sống hằng ngày",
+   "title": "Thói quen và giờ giấc",
+   "goal": "Nói giờ và kể một ngày bình thường",
+   "vocab": [
+    {
+     "en": "get up",
+     "vi": "thức dậy"
+    },
+    {
+     "en": "have breakfast",
+     "vi": "ăn sáng"
+    },
+    {
+     "en": "go to work",
+     "vi": "đi làm"
+    },
+    {
+     "en": "have lunch",
+     "vi": "ăn trưa"
+    },
+    {
+     "en": "go home",
+     "vi": "về nhà"
+    },
+    {
+     "en": "go to bed",
+     "vi": "đi ngủ"
+    },
+    {
+     "en": "o'clock",
+     "vi": "giờ đúng"
+    },
+    {
+     "en": "half past",
+     "vi": "rưỡi"
+    },
+    {
+     "en": "usually",
+     "vi": "thường"
+    },
+    {
+     "en": "every day",
+     "vi": "mỗi ngày"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What time is it?",
+     "vi": "Mấy giờ rồi?"
+    },
+    {
+     "en": "It's seven o'clock.",
+     "vi": "Bảy giờ đúng."
+    },
+    {
+     "en": "I get up at six thirty.",
+     "vi": "Tôi dậy lúc 6 rưỡi."
+    },
+    {
+     "en": "I usually go to work by motorbike.",
+     "vi": "Tôi thường đi làm bằng xe máy."
+    },
+    {
+     "en": "What time do you go to bed?",
+     "vi": "Bạn đi ngủ lúc mấy giờ?"
+    },
+    {
+     "en": "On weekends, I get up late.",
+     "vi": "Cuối tuần tôi dậy muộn."
+    }
+   ],
+   "grammar": "Thì hiện tại đơn cho thói quen: I go…, He goes… (thêm -s/-es với he/she). at + giờ.",
+   "pronunciation": "Âm đuôi -s: gets /s/, goes /z/, watches /ɪz/",
+   "roleplay": "Hai người so sánh lịch sinh hoạt một ngày của mình"
+  },
+  {
+   "id": 8,
+   "unit": "Unit 2 – Cuộc sống hằng ngày",
+   "title": "Sở thích",
+   "goal": "Nói về điều mình thích làm lúc rảnh",
+   "vocab": [
+    {
+     "en": "free time",
+     "vi": "thời gian rảnh"
+    },
+    {
+     "en": "hobby",
+     "vi": "sở thích"
+    },
+    {
+     "en": "music",
+     "vi": "âm nhạc"
+    },
+    {
+     "en": "movie",
+     "vi": "phim"
+    },
+    {
+     "en": "football",
+     "vi": "bóng đá"
+    },
+    {
+     "en": "cook",
+     "vi": "nấu ăn"
+    },
+    {
+     "en": "read",
+     "vi": "đọc"
+    },
+    {
+     "en": "travel",
+     "vi": "du lịch"
+    },
+    {
+     "en": "play",
+     "vi": "chơi"
+    },
+    {
+     "en": "watch",
+     "vi": "xem"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What do you do in your free time?",
+     "vi": "Lúc rảnh bạn làm gì?"
+    },
+    {
+     "en": "I like listening to music.",
+     "vi": "Tôi thích nghe nhạc."
+    },
+    {
+     "en": "I love watching football.",
+     "vi": "Tôi rất thích xem bóng đá."
+    },
+    {
+     "en": "I don't like cooking.",
+     "vi": "Tôi không thích nấu ăn."
+    },
+    {
+     "en": "How often do you play?",
+     "vi": "Bạn chơi bao lâu một lần?"
+    },
+    {
+     "en": "Twice a week.",
+     "vi": "Hai lần một tuần."
+    }
+   ],
+   "grammar": "like / love / don't like + V-ing. Tần suất: once, twice, three times a week.",
+   "pronunciation": "Âm cuối /ŋ/ trong -ing (không đọc thành 'in')",
+   "roleplay": "Rủ một người bạn mới đi chơi dựa trên sở thích chung"
+  },
+  {
+   "id": 9,
+   "unit": "Unit 2 – Cuộc sống hằng ngày",
+   "title": "Ngày tháng và thời tiết",
+   "goal": "Nói thứ, ngày, tháng và tả thời tiết",
+   "vocab": [
+    {
+     "en": "Monday",
+     "vi": "thứ Hai"
+    },
+    {
+     "en": "weekend",
+     "vi": "cuối tuần"
+    },
+    {
+     "en": "today",
+     "vi": "hôm nay"
+    },
+    {
+     "en": "tomorrow",
+     "vi": "ngày mai"
+    },
+    {
+     "en": "hot",
+     "vi": "nóng"
+    },
+    {
+     "en": "cold",
+     "vi": "lạnh"
+    },
+    {
+     "en": "sunny",
+     "vi": "nắng"
+    },
+    {
+     "en": "rainy",
+     "vi": "mưa"
+    },
+    {
+     "en": "cloudy",
+     "vi": "nhiều mây"
+    },
+    {
+     "en": "windy",
+     "vi": "có gió"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What day is it today?",
+     "vi": "Hôm nay thứ mấy?"
+    },
+    {
+     "en": "It's Monday.",
+     "vi": "Hôm nay thứ Hai."
+    },
+    {
+     "en": "What's the date today?",
+     "vi": "Hôm nay ngày bao nhiêu?"
+    },
+    {
+     "en": "It's December twentieth.",
+     "vi": "Ngày 20 tháng 12."
+    },
+    {
+     "en": "What's the weather like?",
+     "vi": "Thời tiết thế nào?"
+    },
+    {
+     "en": "It's hot and sunny.",
+     "vi": "Trời nóng và nắng."
+    }
+   ],
+   "grammar": "on + thứ/ngày (on Monday), in + tháng (in December). Số thứ tự: first, second, third, twentieth.",
+   "pronunciation": "Âm /θ/ trong 'Thursday', 'third', 'twentieth'",
+   "roleplay": "Lên kế hoạch đi chơi cuối tuần, hỏi ngày và xem thời tiết"
+  },
+  {
+   "id": 10,
+   "unit": "Unit 2 – Cuộc sống hằng ngày",
+   "title": "Ôn tập: kể về cuộc sống của tôi",
+   "goal": "Nói liền 1 phút về gia đình, công việc, thói quen, sở thích",
+   "vocab": [
+    {
+     "en": "life",
+     "vi": "cuộc sống"
+    },
+    {
+     "en": "busy",
+     "vi": "bận rộn"
+    },
+    {
+     "en": "relax",
+     "vi": "thư giãn"
+    },
+    {
+     "en": "sometimes",
+     "vi": "thỉnh thoảng"
+    },
+    {
+     "en": "never",
+     "vi": "không bao giờ"
+    },
+    {
+     "en": "always",
+     "vi": "luôn luôn"
+    },
+    {
+     "en": "after work",
+     "vi": "sau giờ làm"
+    },
+    {
+     "en": "with",
+     "vi": "với"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "I'm usually very busy on weekdays.",
+     "vi": "Ngày thường tôi thường rất bận."
+    },
+    {
+     "en": "After work, I sometimes play badminton.",
+     "vi": "Sau giờ làm thỉnh thoảng tôi chơi cầu lông."
+    },
+    {
+     "en": "I always have dinner with my family.",
+     "vi": "Tôi luôn ăn tối cùng gia đình."
+    },
+    {
+     "en": "I never drink coffee at night.",
+     "vi": "Tôi không bao giờ uống cà phê buổi tối."
+    },
+    {
+     "en": "How about your weekend?",
+     "vi": "Cuối tuần của bạn thì sao?"
+    },
+    {
+     "en": "That sounds fun!",
+     "vi": "Nghe vui đấy!"
+    }
+   ],
+   "grammar": "Vị trí trạng từ tần suất: I always/usually/sometimes/never + động từ.",
+   "pronunciation": "Nhấn trọng âm từ khóa trong câu để nói tự nhiên",
+   "roleplay": "Phỏng vấn ngắn: robot là phóng viên hỏi về một ngày của bạn"
+  },
+  {
+   "id": 11,
+   "unit": "Unit 3 – Ăn uống và mua sắm",
+   "title": "Gọi đồ ăn uống",
+   "goal": "Gọi món ở quán cà phê, nhà hàng",
+   "vocab": [
+    {
+     "en": "menu",
+     "vi": "thực đơn"
+    },
+    {
+     "en": "order",
+     "vi": "gọi món"
+    },
+    {
+     "en": "coffee",
+     "vi": "cà phê"
+    },
+    {
+     "en": "tea",
+     "vi": "trà"
+    },
+    {
+     "en": "water",
+     "vi": "nước"
+    },
+    {
+     "en": "rice",
+     "vi": "cơm"
+    },
+    {
+     "en": "chicken",
+     "vi": "gà"
+    },
+    {
+     "en": "beef",
+     "vi": "bò"
+    },
+    {
+     "en": "noodles",
+     "vi": "mì, bún, phở"
+    },
+    {
+     "en": "bill",
+     "vi": "hóa đơn"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Can I see the menu, please?",
+     "vi": "Cho tôi xem thực đơn."
+    },
+    {
+     "en": "I'd like a coffee, please.",
+     "vi": "Cho tôi một ly cà phê."
+    },
+    {
+     "en": "Can I have chicken rice?",
+     "vi": "Cho tôi cơm gà được không?"
+    },
+    {
+     "en": "For here or to go?",
+     "vi": "Dùng ở đây hay mang đi?"
+    },
+    {
+     "en": "To go, please.",
+     "vi": "Mang đi nhé."
+    },
+    {
+     "en": "Can I have the bill, please?",
+     "vi": "Cho tôi tính tiền."
+    }
+   ],
+   "grammar": "I'd like = I would like (lịch sự hơn I want). Can I have…? để gọi món.",
+   "pronunciation": "Âm /tʃ/ trong 'chicken', /dʒ/ trong 'orange juice'",
+   "roleplay": "Bạn là khách, robot là nhân viên phục vụ quán cà phê"
+  },
+  {
+   "id": 12,
+   "unit": "Unit 3 – Ăn uống và mua sắm",
+   "title": "Hỏi giá và mua sắm",
+   "goal": "Hỏi giá, size, màu và mặc cả nhẹ",
+   "vocab": [
+    {
+     "en": "how much",
+     "vi": "bao nhiêu (tiền)"
+    },
+    {
+     "en": "price",
+     "vi": "giá"
+    },
+    {
+     "en": "cheap",
+     "vi": "rẻ"
+    },
+    {
+     "en": "expensive",
+     "vi": "đắt"
+    },
+    {
+     "en": "size",
+     "vi": "cỡ"
+    },
+    {
+     "en": "color",
+     "vi": "màu"
+    },
+    {
+     "en": "try on",
+     "vi": "mặc thử"
+    },
+    {
+     "en": "discount",
+     "vi": "giảm giá"
+    },
+    {
+     "en": "shirt",
+     "vi": "áo sơ mi"
+    },
+    {
+     "en": "shoes",
+     "vi": "giày"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "How much is this?",
+     "vi": "Cái này bao nhiêu tiền?"
+    },
+    {
+     "en": "How much are these shoes?",
+     "vi": "Đôi giày này bao nhiêu?"
+    },
+    {
+     "en": "It's too expensive.",
+     "vi": "Đắt quá."
+    },
+    {
+     "en": "Do you have a smaller size?",
+     "vi": "Có cỡ nhỏ hơn không?"
+    },
+    {
+     "en": "Can I try it on?",
+     "vi": "Tôi mặc thử được không?"
+    },
+    {
+     "en": "I'll take it.",
+     "vi": "Tôi lấy cái này."
+    }
+   ],
+   "grammar": "this/that (số ít) – these/those (số nhiều). How much is…? / How much are…?",
+   "pronunciation": "Phân biệt /ʃ/ 'shirt', 'shoes' với /s/ 'size'",
+   "roleplay": "Mua một chiếc áo ở cửa hàng: hỏi giá, size, xin giảm giá"
+  },
+  {
+   "id": 13,
+   "unit": "Unit 3 – Ăn uống và mua sắm",
+   "title": "Món ăn yêu thích",
+   "goal": "Nói khẩu vị, món thích và không thích",
+   "vocab": [
+    {
+     "en": "delicious",
+     "vi": "ngon"
+    },
+    {
+     "en": "spicy",
+     "vi": "cay"
+    },
+    {
+     "en": "sweet",
+     "vi": "ngọt"
+    },
+    {
+     "en": "salty",
+     "vi": "mặn"
+    },
+    {
+     "en": "sour",
+     "vi": "chua"
+    },
+    {
+     "en": "favorite",
+     "vi": "yêu thích"
+    },
+    {
+     "en": "taste",
+     "vi": "vị"
+    },
+    {
+     "en": "dish",
+     "vi": "món ăn"
+    },
+    {
+     "en": "vegetables",
+     "vi": "rau"
+    },
+    {
+     "en": "fruit",
+     "vi": "trái cây"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What's your favorite food?",
+     "vi": "Món ăn yêu thích của bạn là gì?"
+    },
+    {
+     "en": "My favorite food is pho.",
+     "vi": "Món tôi thích nhất là phở."
+    },
+    {
+     "en": "It's a little spicy.",
+     "vi": "Nó hơi cay."
+    },
+    {
+     "en": "Have you tried banh mi?",
+     "vi": "Bạn ăn thử bánh mì chưa?"
+    },
+    {
+     "en": "I can't eat spicy food.",
+     "vi": "Tôi không ăn cay được."
+    },
+    {
+     "en": "It tastes really good!",
+     "vi": "Vị ngon thật!"
+    }
+   ],
+   "grammar": "Tính từ đứng sau be hoặc trước danh từ: It's spicy / a spicy dish. a little / very / too.",
+   "pronunciation": "Âm đôi /eɪ/ trong 'taste', /aɪ/ trong 'spicy'",
+   "roleplay": "Giới thiệu món Việt cho một người bạn nước ngoài"
+  },
+  {
+   "id": 14,
+   "unit": "Unit 3 – Ăn uống và mua sắm",
+   "title": "Thanh toán và đổi trả",
+   "goal": "Trả tiền, hỏi cách thanh toán, xin đổi hàng",
+   "vocab": [
+    {
+     "en": "cash",
+     "vi": "tiền mặt"
+    },
+    {
+     "en": "card",
+     "vi": "thẻ"
+    },
+    {
+     "en": "pay",
+     "vi": "trả tiền"
+    },
+    {
+     "en": "change",
+     "vi": "tiền thối"
+    },
+    {
+     "en": "receipt",
+     "vi": "hóa đơn, biên lai"
+    },
+    {
+     "en": "return",
+     "vi": "trả lại"
+    },
+    {
+     "en": "exchange",
+     "vi": "đổi"
+    },
+    {
+     "en": "broken",
+     "vi": "bị hỏng"
+    },
+    {
+     "en": "wrong",
+     "vi": "sai"
+    },
+    {
+     "en": "refund",
+     "vi": "hoàn tiền"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Can I pay by card?",
+     "vi": "Tôi trả bằng thẻ được không?"
+    },
+    {
+     "en": "Here's your change.",
+     "vi": "Tiền thối của bạn đây."
+    },
+    {
+     "en": "Can I have a receipt?",
+     "vi": "Cho tôi xin hóa đơn."
+    },
+    {
+     "en": "I'd like to return this.",
+     "vi": "Tôi muốn trả lại món này."
+    },
+    {
+     "en": "It's broken.",
+     "vi": "Nó bị hỏng."
+    },
+    {
+     "en": "Can I exchange it for a bigger one?",
+     "vi": "Đổi cho tôi cái lớn hơn được không?"
+    }
+   ],
+   "grammar": "by card / in cash. So sánh hơn: big → bigger, small → smaller.",
+   "pronunciation": "Âm câm: 'receipt' (không đọc chữ p)",
+   "roleplay": "Mang một món đồ bị hỏng ra cửa hàng để đổi"
+  },
+  {
+   "id": 15,
+   "unit": "Unit 3 – Ăn uống và mua sắm",
+   "title": "Ôn tập: đi ăn nhà hàng",
+   "goal": "Từ lúc đặt bàn, gọi món đến thanh toán",
+   "vocab": [
+    {
+     "en": "table",
+     "vi": "bàn"
+    },
+    {
+     "en": "reservation",
+     "vi": "đặt chỗ"
+    },
+    {
+     "en": "waiter",
+     "vi": "người phục vụ"
+    },
+    {
+     "en": "recommend",
+     "vi": "gợi ý"
+    },
+    {
+     "en": "starter",
+     "vi": "món khai vị"
+    },
+    {
+     "en": "main course",
+     "vi": "món chính"
+    },
+    {
+     "en": "dessert",
+     "vi": "tráng miệng"
+    },
+    {
+     "en": "full",
+     "vi": "no"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "A table for two, please.",
+     "vi": "Cho bàn hai người."
+    },
+    {
+     "en": "What do you recommend?",
+     "vi": "Bạn gợi ý món gì?"
+    },
+    {
+     "en": "I'll have the beef noodles.",
+     "vi": "Tôi lấy mì bò."
+    },
+    {
+     "en": "Could we have some more water?",
+     "vi": "Cho thêm nước được không?"
+    },
+    {
+     "en": "Everything was delicious.",
+     "vi": "Mọi thứ đều ngon."
+    },
+    {
+     "en": "Let's split the bill.",
+     "vi": "Chia tiền nhé."
+    }
+   ],
+   "grammar": "I'll have… để chọn món. Could we…? lịch sự hơn Can we…?",
+   "pronunciation": "Nối âm: 'a table for two', 'I'll have'",
+   "roleplay": "Đóng vai trọn vẹn một bữa ăn ở nhà hàng, robot là phục vụ"
+  },
+  {
+   "id": 16,
+   "unit": "Unit 4 – Đi lại và du lịch",
+   "title": "Hỏi đường",
+   "goal": "Hỏi và chỉ đường đơn giản",
+   "vocab": [
+    {
+     "en": "turn left",
+     "vi": "rẽ trái"
+    },
+    {
+     "en": "turn right",
+     "vi": "rẽ phải"
+    },
+    {
+     "en": "go straight",
+     "vi": "đi thẳng"
+    },
+    {
+     "en": "near",
+     "vi": "gần"
+    },
+    {
+     "en": "far",
+     "vi": "xa"
+    },
+    {
+     "en": "next to",
+     "vi": "bên cạnh"
+    },
+    {
+     "en": "opposite",
+     "vi": "đối diện"
+    },
+    {
+     "en": "corner",
+     "vi": "góc đường"
+    },
+    {
+     "en": "street",
+     "vi": "đường phố"
+    },
+    {
+     "en": "map",
+     "vi": "bản đồ"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Excuse me, where is the bank?",
+     "vi": "Xin lỗi, ngân hàng ở đâu?"
+    },
+    {
+     "en": "How can I get to the station?",
+     "vi": "Đi đến nhà ga thế nào?"
+    },
+    {
+     "en": "Go straight and turn left.",
+     "vi": "Đi thẳng rồi rẽ trái."
+    },
+    {
+     "en": "It's next to the supermarket.",
+     "vi": "Nó ở cạnh siêu thị."
+    },
+    {
+     "en": "Is it far from here?",
+     "vi": "Có xa đây không?"
+    },
+    {
+     "en": "It's about five minutes on foot.",
+     "vi": "Đi bộ khoảng 5 phút."
+    }
+   ],
+   "grammar": "Câu mệnh lệnh để chỉ đường: Go…, Turn…, Take… Giới từ nơi chốn: next to, opposite, near.",
+   "pronunciation": "Âm /r/ trong 'right', 'straight' vs /l/ trong 'left'",
+   "roleplay": "Bạn bị lạc, hỏi đường robot đến một quán ăn"
+  },
+  {
+   "id": 17,
+   "unit": "Unit 4 – Đi lại và du lịch",
+   "title": "Phương tiện và vé xe",
+   "goal": "Đi taxi, xe buýt, mua vé",
+   "vocab": [
+    {
+     "en": "taxi",
+     "vi": "taxi"
+    },
+    {
+     "en": "bus",
+     "vi": "xe buýt"
+    },
+    {
+     "en": "train",
+     "vi": "tàu hỏa"
+    },
+    {
+     "en": "ticket",
+     "vi": "vé"
+    },
+    {
+     "en": "one-way",
+     "vi": "một chiều"
+    },
+    {
+     "en": "return ticket",
+     "vi": "vé khứ hồi"
+    },
+    {
+     "en": "platform",
+     "vi": "sân ga"
+    },
+    {
+     "en": "stop",
+     "vi": "trạm dừng"
+    },
+    {
+     "en": "leave",
+     "vi": "khởi hành"
+    },
+    {
+     "en": "arrive",
+     "vi": "đến nơi"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Take me to this address, please.",
+     "vi": "Chở tôi đến địa chỉ này."
+    },
+    {
+     "en": "How long does it take?",
+     "vi": "Mất bao lâu?"
+    },
+    {
+     "en": "A one-way ticket to Da Lat, please.",
+     "vi": "Một vé một chiều đi Đà Lạt."
+    },
+    {
+     "en": "What time does the bus leave?",
+     "vi": "Xe buýt chạy lúc mấy giờ?"
+    },
+    {
+     "en": "Which platform?",
+     "vi": "Sân ga số mấy?"
+    },
+    {
+     "en": "Please stop here.",
+     "vi": "Dừng ở đây nhé."
+    }
+   ],
+   "grammar": "How long does it take? / It takes 20 minutes. by bus, by train, on foot.",
+   "pronunciation": "Âm /ɪ/ ngắn trong 'ticket', 'which' vs /iː/ dài trong 'leave'",
+   "roleplay": "Mua vé xe đi tỉnh và hỏi giờ chạy"
+  },
+  {
+   "id": 18,
+   "unit": "Unit 4 – Đi lại và du lịch",
+   "title": "Khách sạn",
+   "goal": "Nhận phòng, hỏi tiện ích, báo sự cố",
+   "vocab": [
+    {
+     "en": "check in",
+     "vi": "nhận phòng"
+    },
+    {
+     "en": "check out",
+     "vi": "trả phòng"
+    },
+    {
+     "en": "room",
+     "vi": "phòng"
+    },
+    {
+     "en": "booking",
+     "vi": "đặt phòng"
+    },
+    {
+     "en": "key",
+     "vi": "chìa khóa"
+    },
+    {
+     "en": "Wi-Fi password",
+     "vi": "mật khẩu Wi-Fi"
+    },
+    {
+     "en": "breakfast",
+     "vi": "bữa sáng"
+    },
+    {
+     "en": "air conditioner",
+     "vi": "máy lạnh"
+    },
+    {
+     "en": "towel",
+     "vi": "khăn tắm"
+    },
+    {
+     "en": "floor",
+     "vi": "tầng"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "I have a booking under the name Thai.",
+     "vi": "Tôi đã đặt phòng tên Thái."
+    },
+    {
+     "en": "What time is check-out?",
+     "vi": "Mấy giờ trả phòng?"
+    },
+    {
+     "en": "Is breakfast included?",
+     "vi": "Có bao gồm bữa sáng không?"
+    },
+    {
+     "en": "What's the Wi-Fi password?",
+     "vi": "Mật khẩu Wi-Fi là gì?"
+    },
+    {
+     "en": "The air conditioner doesn't work.",
+     "vi": "Máy lạnh không chạy."
+    },
+    {
+     "en": "Could I have another towel?",
+     "vi": "Cho tôi thêm một khăn tắm."
+    }
+   ],
+   "grammar": "doesn't / don't + động từ để phủ định. Could I have…? để xin một thứ.",
+   "pronunciation": "Trọng âm: aIR conditioner, BREAKfast",
+   "roleplay": "Nhận phòng khách sạn, rồi gọi lễ tân báo máy lạnh hỏng"
+  },
+  {
+   "id": 19,
+   "unit": "Unit 4 – Đi lại và du lịch",
+   "title": "Ở sân bay",
+   "goal": "Làm thủ tục, qua hải quan, hỏi thông tin chuyến bay",
+   "vocab": [
+    {
+     "en": "passport",
+     "vi": "hộ chiếu"
+    },
+    {
+     "en": "flight",
+     "vi": "chuyến bay"
+    },
+    {
+     "en": "gate",
+     "vi": "cổng"
+    },
+    {
+     "en": "boarding pass",
+     "vi": "thẻ lên máy bay"
+    },
+    {
+     "en": "luggage",
+     "vi": "hành lý"
+    },
+    {
+     "en": "delay",
+     "vi": "trễ"
+    },
+    {
+     "en": "seat",
+     "vi": "ghế ngồi"
+    },
+    {
+     "en": "window seat",
+     "vi": "ghế cạnh cửa sổ"
+    },
+    {
+     "en": "aisle seat",
+     "vi": "ghế cạnh lối đi"
+    },
+    {
+     "en": "purpose",
+     "vi": "mục đích"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Can I see your passport, please?",
+     "vi": "Cho xem hộ chiếu của bạn."
+    },
+    {
+     "en": "I'd like a window seat.",
+     "vi": "Tôi muốn ghế cạnh cửa sổ."
+    },
+    {
+     "en": "Which gate is it?",
+     "vi": "Cổng số mấy?"
+    },
+    {
+     "en": "My flight is delayed.",
+     "vi": "Chuyến bay của tôi bị trễ."
+    },
+    {
+     "en": "I'm here on vacation.",
+     "vi": "Tôi đến đây để du lịch."
+    },
+    {
+     "en": "I'm staying for one week.",
+     "vi": "Tôi ở lại một tuần."
+    }
+   ],
+   "grammar": "Thì hiện tại tiếp diễn cho kế hoạch gần: I'm staying… for + khoảng thời gian.",
+   "pronunciation": "Âm câm 's' trong 'aisle' /aɪl/",
+   "roleplay": "Trả lời câu hỏi của nhân viên hải quan khi đến nước ngoài"
+  },
+  {
+   "id": 20,
+   "unit": "Unit 4 – Đi lại và du lịch",
+   "title": "Ôn tập: một chuyến du lịch",
+   "goal": "Xử lý một chuyến đi từ sân bay đến khách sạn",
+   "vocab": [
+    {
+     "en": "trip",
+     "vi": "chuyến đi"
+    },
+    {
+     "en": "tourist",
+     "vi": "khách du lịch"
+    },
+    {
+     "en": "sightseeing",
+     "vi": "tham quan"
+    },
+    {
+     "en": "museum",
+     "vi": "bảo tàng"
+    },
+    {
+     "en": "beach",
+     "vi": "bãi biển"
+    },
+    {
+     "en": "photo",
+     "vi": "ảnh"
+    },
+    {
+     "en": "recommend",
+     "vi": "gợi ý"
+    },
+    {
+     "en": "lost",
+     "vi": "bị lạc, bị mất"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What places should I visit?",
+     "vi": "Tôi nên đi những nơi nào?"
+    },
+    {
+     "en": "Could you take a photo of us?",
+     "vi": "Chụp giúp chúng tôi tấm ảnh được không?"
+    },
+    {
+     "en": "I lost my bag.",
+     "vi": "Tôi bị mất túi."
+    },
+    {
+     "en": "Is there a pharmacy near here?",
+     "vi": "Gần đây có hiệu thuốc không?"
+    },
+    {
+     "en": "How do I get to the beach?",
+     "vi": "Đi ra biển thế nào?"
+    },
+    {
+     "en": "Thanks for your help!",
+     "vi": "Cảm ơn bạn đã giúp!"
+    }
+   ],
+   "grammar": "should + động từ để xin lời khuyên. Is there…? / Are there…?",
+   "pronunciation": "Âm /iː/ dài trong 'beach', 'sea', 'visit' → 'beach' phải kéo dài, không đọc ngắn",
+   "roleplay": "Một ngày du lịch: hỏi đường, xin chụp ảnh, báo mất đồ"
+  },
+  {
+   "id": 21,
+   "unit": "Unit 5 – Kể chuyện và mô tả",
+   "title": "Cuối tuần qua (quá khứ)",
+   "goal": "Kể lại việc đã làm bằng thì quá khứ đơn",
+   "vocab": [
+    {
+     "en": "yesterday",
+     "vi": "hôm qua"
+    },
+    {
+     "en": "last weekend",
+     "vi": "cuối tuần trước"
+    },
+    {
+     "en": "went",
+     "vi": "đã đi (go)"
+    },
+    {
+     "en": "ate",
+     "vi": "đã ăn (eat)"
+    },
+    {
+     "en": "saw",
+     "vi": "đã thấy (see)"
+    },
+    {
+     "en": "visited",
+     "vi": "đã thăm"
+    },
+    {
+     "en": "stayed",
+     "vi": "đã ở"
+    },
+    {
+     "en": "watched",
+     "vi": "đã xem"
+    },
+    {
+     "en": "had",
+     "vi": "đã có (have)"
+    },
+    {
+     "en": "ago",
+     "vi": "cách đây"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What did you do last weekend?",
+     "vi": "Cuối tuần trước bạn làm gì?"
+    },
+    {
+     "en": "I went to the beach with my family.",
+     "vi": "Tôi đi biển với gia đình."
+    },
+    {
+     "en": "I stayed at home and watched a movie.",
+     "vi": "Tôi ở nhà xem phim."
+    },
+    {
+     "en": "Did you have a good time?",
+     "vi": "Bạn chơi vui không?"
+    },
+    {
+     "en": "Yes, it was great!",
+     "vi": "Có, tuyệt lắm!"
+    },
+    {
+     "en": "No, I didn't go out.",
+     "vi": "Không, tôi không đi đâu."
+    }
+   ],
+   "grammar": "Quá khứ đơn: động từ có quy tắc thêm -ed; bất quy tắc: go→went, eat→ate, see→saw, have→had. Câu hỏi: Did you…?",
+   "pronunciation": "Đuôi -ed: /t/ watched, /d/ stayed, /ɪd/ visited",
+   "roleplay": "Kể lại cuối tuần vừa rồi, robot hỏi thêm chi tiết"
+  },
+  {
+   "id": 22,
+   "unit": "Unit 5 – Kể chuyện và mô tả",
+   "title": "Kế hoạch tương lai",
+   "goal": "Nói kế hoạch, dự định sắp tới",
+   "vocab": [
+    {
+     "en": "next week",
+     "vi": "tuần sau"
+    },
+    {
+     "en": "plan",
+     "vi": "kế hoạch"
+    },
+    {
+     "en": "going to",
+     "vi": "sẽ, định"
+    },
+    {
+     "en": "will",
+     "vi": "sẽ"
+    },
+    {
+     "en": "maybe",
+     "vi": "có lẽ"
+    },
+    {
+     "en": "holiday",
+     "vi": "kỳ nghỉ"
+    },
+    {
+     "en": "soon",
+     "vi": "sớm"
+    },
+    {
+     "en": "hope",
+     "vi": "hy vọng"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What are you going to do this weekend?",
+     "vi": "Cuối tuần này bạn định làm gì?"
+    },
+    {
+     "en": "I'm going to visit my parents.",
+     "vi": "Tôi định về thăm bố mẹ."
+    },
+    {
+     "en": "Maybe I'll stay home.",
+     "vi": "Có lẽ tôi sẽ ở nhà."
+    },
+    {
+     "en": "Do you have any plans for Tet?",
+     "vi": "Tết bạn có kế hoạch gì không?"
+    },
+    {
+     "en": "I hope to travel to Japan.",
+     "vi": "Tôi hy vọng được đi Nhật."
+    },
+    {
+     "en": "Let's meet next week!",
+     "vi": "Tuần sau gặp nhé!"
+    }
+   ],
+   "grammar": "be going to + V: dự định đã có. will + V: quyết định lúc nói, dự đoán.",
+   "pronunciation": "Nói nhanh tự nhiên: 'going to' → 'gonna'",
+   "roleplay": "Hai người bạn bàn kế hoạch đi chơi Tết"
+  },
+  {
+   "id": 23,
+   "unit": "Unit 5 – Kể chuyện và mô tả",
+   "title": "Mô tả người",
+   "goal": "Tả ngoại hình và tính cách",
+   "vocab": [
+    {
+     "en": "tall",
+     "vi": "cao"
+    },
+    {
+     "en": "short",
+     "vi": "thấp"
+    },
+    {
+     "en": "young",
+     "vi": "trẻ"
+    },
+    {
+     "en": "hair",
+     "vi": "tóc"
+    },
+    {
+     "en": "glasses",
+     "vi": "kính"
+    },
+    {
+     "en": "friendly",
+     "vi": "thân thiện"
+    },
+    {
+     "en": "funny",
+     "vi": "vui tính"
+    },
+    {
+     "en": "kind",
+     "vi": "tốt bụng"
+    },
+    {
+     "en": "smart",
+     "vi": "thông minh"
+    },
+    {
+     "en": "quiet",
+     "vi": "ít nói"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "What does he look like?",
+     "vi": "Anh ấy trông thế nào?"
+    },
+    {
+     "en": "He's tall and has short hair.",
+     "vi": "Anh ấy cao, tóc ngắn."
+    },
+    {
+     "en": "She wears glasses.",
+     "vi": "Cô ấy đeo kính."
+    },
+    {
+     "en": "What's she like?",
+     "vi": "Cô ấy tính thế nào?"
+    },
+    {
+     "en": "She's very friendly and funny.",
+     "vi": "Cô ấy rất thân thiện và vui tính."
+    },
+    {
+     "en": "He looks like his father.",
+     "vi": "Anh ấy trông giống bố."
+    }
+   ],
+   "grammar": "look like (trông giống) vs What is he like? (tính cách). has + đặc điểm: has long hair.",
+   "pronunciation": "Âm /ʊ/ trong 'look', 'good' vs /uː/ trong 'food'",
+   "roleplay": "Mô tả một người bạn thân để robot đoán"
+  },
+  {
+   "id": 24,
+   "unit": "Unit 5 – Kể chuyện và mô tả",
+   "title": "Mô tả nơi chốn",
+   "goal": "Tả nhà, khu phố, thành phố của mình",
+   "vocab": [
+    {
+     "en": "house",
+     "vi": "nhà"
+    },
+    {
+     "en": "apartment",
+     "vi": "căn hộ"
+    },
+    {
+     "en": "quiet",
+     "vi": "yên tĩnh"
+    },
+    {
+     "en": "noisy",
+     "vi": "ồn ào"
+    },
+    {
+     "en": "crowded",
+     "vi": "đông đúc"
+    },
+    {
+     "en": "modern",
+     "vi": "hiện đại"
+    },
+    {
+     "en": "park",
+     "vi": "công viên"
+    },
+    {
+     "en": "market",
+     "vi": "chợ"
+    },
+    {
+     "en": "traffic",
+     "vi": "giao thông"
+    },
+    {
+     "en": "beautiful",
+     "vi": "đẹp"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "I live in a small apartment.",
+     "vi": "Tôi sống trong một căn hộ nhỏ."
+    },
+    {
+     "en": "My neighborhood is quiet.",
+     "vi": "Khu tôi ở yên tĩnh."
+    },
+    {
+     "en": "There is a park near my house.",
+     "vi": "Gần nhà tôi có công viên."
+    },
+    {
+     "en": "The traffic is terrible.",
+     "vi": "Giao thông kinh khủng lắm."
+    },
+    {
+     "en": "It's more crowded than Da Nang.",
+     "vi": "Nó đông hơn Đà Nẵng."
+    },
+    {
+     "en": "What's your city like?",
+     "vi": "Thành phố của bạn thế nào?"
+    }
+   ],
+   "grammar": "There is / There are. So sánh hơn: more + tính từ dài (more crowded), -er với tính từ ngắn.",
+   "pronunciation": "Âm cụm phụ âm: 'crowded', 'traffic', 'street'",
+   "roleplay": "Giới thiệu thành phố của bạn cho người sắp đến chơi"
+  },
+  {
+   "id": 25,
+   "unit": "Unit 5 – Kể chuyện và mô tả",
+   "title": "Ôn tập: kể một câu chuyện",
+   "goal": "Kể một trải nghiệm đáng nhớ có mở đầu – diễn biến – kết thúc",
+   "vocab": [
+    {
+     "en": "first",
+     "vi": "đầu tiên"
+    },
+    {
+     "en": "then",
+     "vi": "sau đó"
+    },
+    {
+     "en": "after that",
+     "vi": "sau đó nữa"
+    },
+    {
+     "en": "finally",
+     "vi": "cuối cùng"
+    },
+    {
+     "en": "suddenly",
+     "vi": "đột nhiên"
+    },
+    {
+     "en": "because",
+     "vi": "bởi vì"
+    },
+    {
+     "en": "so",
+     "vi": "vì vậy"
+    },
+    {
+     "en": "but",
+     "vi": "nhưng"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Let me tell you a story.",
+     "vi": "Để tôi kể bạn nghe chuyện này."
+    },
+    {
+     "en": "First, we went to the airport.",
+     "vi": "Đầu tiên, chúng tôi ra sân bay."
+    },
+    {
+     "en": "Suddenly, it started to rain.",
+     "vi": "Đột nhiên trời đổ mưa."
+    },
+    {
+     "en": "So we went back to the hotel.",
+     "vi": "Vì vậy chúng tôi quay về khách sạn."
+    },
+    {
+     "en": "Finally, everything was okay.",
+     "vi": "Cuối cùng mọi chuyện ổn."
+    },
+    {
+     "en": "What happened next?",
+     "vi": "Rồi sao nữa?"
+    }
+   ],
+   "grammar": "Từ nối kể chuyện: first, then, after that, finally; because / so / but.",
+   "pronunciation": "Ngắt nghỉ và nhấn nhá khi kể chuyện",
+   "roleplay": "Kể một chuyến đi đáng nhớ, robot ngắt lời hỏi thêm như người nghe thật"
+  },
+  {
+   "id": 26,
+   "unit": "Unit 6 – Giao tiếp thực tế",
+   "title": "Gọi điện và hẹn lịch",
+   "goal": "Gọi điện, để lại lời nhắn, đặt lịch hẹn",
+   "vocab": [
+    {
+     "en": "call",
+     "vi": "gọi điện"
+    },
+    {
+     "en": "speak to",
+     "vi": "nói chuyện với"
+    },
+    {
+     "en": "message",
+     "vi": "lời nhắn"
+    },
+    {
+     "en": "appointment",
+     "vi": "cuộc hẹn"
+    },
+    {
+     "en": "available",
+     "vi": "rảnh"
+    },
+    {
+     "en": "busy",
+     "vi": "bận"
+    },
+    {
+     "en": "schedule",
+     "vi": "lịch"
+    },
+    {
+     "en": "confirm",
+     "vi": "xác nhận"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Hello, this is Thai speaking.",
+     "vi": "Alo, Thái đây."
+    },
+    {
+     "en": "Can I speak to Mr. John, please?",
+     "vi": "Cho tôi gặp ông John."
+    },
+    {
+     "en": "Can I leave a message?",
+     "vi": "Tôi để lại lời nhắn được không?"
+    },
+    {
+     "en": "Are you available on Friday?",
+     "vi": "Thứ Sáu bạn rảnh không?"
+    },
+    {
+     "en": "How about three p.m.?",
+     "vi": "Ba giờ chiều được không?"
+    },
+    {
+     "en": "See you then!",
+     "vi": "Hẹn gặp lúc đó!"
+    }
+   ],
+   "grammar": "Trên điện thoại dùng 'This is…' thay vì 'I am…'. How about + thời gian? để đề xuất.",
+   "pronunciation": "Đọc rõ giờ: 'three p.m.', 'nine thirty'",
+   "roleplay": "Gọi điện đặt lịch hẹn cắt tóc hoặc gặp khách hàng"
+  },
+  {
+   "id": 27,
+   "unit": "Unit 6 – Giao tiếp thực tế",
+   "title": "Mời, đề nghị và từ chối lịch sự",
+   "goal": "Mời ai đó, nhận lời và từ chối khéo",
+   "vocab": [
+    {
+     "en": "invite",
+     "vi": "mời"
+    },
+    {
+     "en": "party",
+     "vi": "bữa tiệc"
+    },
+    {
+     "en": "join",
+     "vi": "tham gia"
+    },
+    {
+     "en": "sure",
+     "vi": "chắc chắn rồi"
+    },
+    {
+     "en": "sorry",
+     "vi": "xin lỗi"
+    },
+    {
+     "en": "another time",
+     "vi": "lần khác"
+    },
+    {
+     "en": "would you like",
+     "vi": "bạn có muốn"
+    },
+    {
+     "en": "let's",
+     "vi": "hãy cùng"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Would you like to have dinner with us?",
+     "vi": "Bạn có muốn ăn tối với chúng tôi không?"
+    },
+    {
+     "en": "Sure, I'd love to!",
+     "vi": "Chắc chắn rồi, tôi rất muốn!"
+    },
+    {
+     "en": "Sorry, I can't. I'm busy tonight.",
+     "vi": "Xin lỗi, tôi không đi được. Tối nay tôi bận."
+    },
+    {
+     "en": "Maybe another time?",
+     "vi": "Để lần khác nhé?"
+    },
+    {
+     "en": "Let's go for a coffee.",
+     "vi": "Đi uống cà phê đi."
+    },
+    {
+     "en": "Thanks for inviting me.",
+     "vi": "Cảm ơn đã mời tôi."
+    }
+   ],
+   "grammar": "Would you like to + V? (lời mời lịch sự). I'd love to. Từ chối: Sorry, I can't + lý do.",
+   "pronunciation": "Ngữ điệu thân thiện khi mời và khi từ chối",
+   "roleplay": "Đồng nghiệp mời đi tiệc: lần đầu nhận lời, lần sau từ chối khéo"
+  },
+  {
+   "id": 28,
+   "unit": "Unit 6 – Giao tiếp thực tế",
+   "title": "Sức khỏe và đi khám",
+   "goal": "Nói triệu chứng, mua thuốc, gọi giúp đỡ",
+   "vocab": [
+    {
+     "en": "sick",
+     "vi": "ốm"
+    },
+    {
+     "en": "headache",
+     "vi": "đau đầu"
+    },
+    {
+     "en": "stomachache",
+     "vi": "đau bụng"
+    },
+    {
+     "en": "fever",
+     "vi": "sốt"
+    },
+    {
+     "en": "cough",
+     "vi": "ho"
+    },
+    {
+     "en": "doctor",
+     "vi": "bác sĩ"
+    },
+    {
+     "en": "medicine",
+     "vi": "thuốc"
+    },
+    {
+     "en": "pharmacy",
+     "vi": "hiệu thuốc"
+    },
+    {
+     "en": "hurt",
+     "vi": "đau"
+    },
+    {
+     "en": "tired",
+     "vi": "mệt"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "I don't feel well.",
+     "vi": "Tôi thấy không khỏe."
+    },
+    {
+     "en": "I have a headache.",
+     "vi": "Tôi bị đau đầu."
+    },
+    {
+     "en": "My back hurts.",
+     "vi": "Lưng tôi bị đau."
+    },
+    {
+     "en": "How long have you had it?",
+     "vi": "Bạn bị bao lâu rồi?"
+    },
+    {
+     "en": "Do you have anything for a cough?",
+     "vi": "Có thuốc gì trị ho không?"
+    },
+    {
+     "en": "I need to see a doctor.",
+     "vi": "Tôi cần gặp bác sĩ."
+    }
+   ],
+   "grammar": "have a + bệnh (have a fever). Bộ phận + hurt(s): My head hurts.",
+   "pronunciation": "Âm câm 'gh' trong 'cough' /kɒf/; 'ch' đọc /k/ trong 'stomachache'",
+   "roleplay": "Vào hiệu thuốc mô tả triệu chứng để mua thuốc"
+  },
+  {
+   "id": 29,
+   "unit": "Unit 6 – Giao tiếp thực tế",
+   "title": "Nơi làm việc",
+   "goal": "Nói chuyện với đồng nghiệp, cuộc họp, email ngắn",
+   "vocab": [
+    {
+     "en": "meeting",
+     "vi": "cuộc họp"
+    },
+    {
+     "en": "colleague",
+     "vi": "đồng nghiệp"
+    },
+    {
+     "en": "boss",
+     "vi": "sếp"
+    },
+    {
+     "en": "deadline",
+     "vi": "hạn chót"
+    },
+    {
+     "en": "project",
+     "vi": "dự án"
+    },
+    {
+     "en": "report",
+     "vi": "báo cáo"
+    },
+    {
+     "en": "help",
+     "vi": "giúp"
+    },
+    {
+     "en": "finish",
+     "vi": "hoàn thành"
+    },
+    {
+     "en": "problem",
+     "vi": "vấn đề"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "Could you help me with this?",
+     "vi": "Bạn giúp tôi việc này được không?"
+    },
+    {
+     "en": "When is the deadline?",
+     "vi": "Hạn chót là khi nào?"
+    },
+    {
+     "en": "I'll finish it by Friday.",
+     "vi": "Tôi sẽ xong trước thứ Sáu."
+    },
+    {
+     "en": "Sorry, I'm a bit late.",
+     "vi": "Xin lỗi, tôi đến hơi trễ."
+    },
+    {
+     "en": "Can we talk about the project?",
+     "vi": "Chúng ta bàn về dự án được không?"
+    },
+    {
+     "en": "No problem!",
+     "vi": "Không vấn đề gì!"
+    }
+   ],
+   "grammar": "by + thời điểm (trước). Could you…? để nhờ vả lịch sự.",
+   "pronunciation": "Trọng âm: COLleague, PROject, REport → rePORT",
+   "roleplay": "Họp nhanh với sếp về tiến độ dự án"
+  },
+  {
+   "id": 30,
+   "unit": "Unit 6 – Giao tiếp thực tế",
+   "title": "Tổng ôn và nói chuyện tự do",
+   "goal": "Tự tin nói chuyện 5 phút về nhiều chủ đề",
+   "vocab": [
+    {
+     "en": "opinion",
+     "vi": "ý kiến"
+    },
+    {
+     "en": "I think",
+     "vi": "tôi nghĩ"
+    },
+    {
+     "en": "agree",
+     "vi": "đồng ý"
+    },
+    {
+     "en": "disagree",
+     "vi": "không đồng ý"
+    },
+    {
+     "en": "actually",
+     "vi": "thực ra"
+    },
+    {
+     "en": "for example",
+     "vi": "ví dụ"
+    },
+    {
+     "en": "anyway",
+     "vi": "dù sao thì"
+    },
+    {
+     "en": "by the way",
+     "vi": "nhân tiện"
+    }
+   ],
+   "phrases": [
+    {
+     "en": "In my opinion, …",
+     "vi": "Theo tôi, …"
+    },
+    {
+     "en": "I agree with you.",
+     "vi": "Tôi đồng ý với bạn."
+    },
+    {
+     "en": "Actually, I don't think so.",
+     "vi": "Thực ra tôi không nghĩ vậy."
+    },
+    {
+     "en": "For example, …",
+     "vi": "Ví dụ, …"
+    },
+    {
+     "en": "By the way, how's your family?",
+     "vi": "Nhân tiện, gia đình bạn thế nào?"
+    },
+    {
+     "en": "Anyway, it was nice talking to you.",
+     "vi": "Dù sao thì nói chuyện với bạn rất vui."
+    }
+   ],
+   "grammar": "Ôn toàn bộ: hiện tại đơn, quá khứ đơn, going to, can/could/would.",
+   "pronunciation": "Nói trôi chảy: nối âm, giảm âm, ngữ điệu",
+   "roleplay": "Trò chuyện tự do như hai người bạn lâu ngày gặp lại, robot đổi chủ đề liên tục"
+  }
+ ]
+}

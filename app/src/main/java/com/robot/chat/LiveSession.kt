@@ -177,11 +177,9 @@ class LiveSession(
                 if (languages.isNotEmpty()) tr.put("languageCodes", JSONArray(languages))
                 if (vocabulary.isNotEmpty()) tr.put("customVocabulary", JSONArray(vocabulary.take(100)))
                 s.put("inputAudioTranscription", tr)
-                s.put("realtimeInputConfig", JSONObject().put("automaticActivityDetection", JSONObject()
-                    .put("startOfSpeechSensitivity", "START_SENSITIVITY_LOW")
-                    .put("endOfSpeechSensitivity", "END_SENSITIVITY_LOW")
-                    .put("prefixPaddingMs", 300)
-                    .put("silenceDurationMs", if (patient) 1200 else 800)))
+                // Chế độ học: cho người học thêm thời gian suy nghĩ giữa câu. Trò chuyện: giữ mặc định (nhạy nhất).
+                if (patient) s.put("realtimeInputConfig", JSONObject().put("automaticActivityDetection",
+                    JSONObject().put("silenceDurationMs", 1000)))
             }
             return s
         }
