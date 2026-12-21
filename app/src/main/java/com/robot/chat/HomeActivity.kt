@@ -57,6 +57,17 @@ class HomeActivity : Activity() {
                     .putExtra(MainActivity.EXTRA_MODE, MainActivity.MODE_SETTINGS))
             }
         })
+        val version = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
+        root.addView(TextView(this).apply {
+            text = "⬇  Cập nhật app (đang dùng bản $version)"
+            setTextColor(0xFF7FB0FF.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(6), 0, dp(4))
+            setOnClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(UPDATE_URL)))
+            }
+        })
         setContentView(root)
     }
 
@@ -91,5 +102,6 @@ class HomeActivity : Activity() {
 
     companion object {
         val BG = 0xFF0B1020.toInt()
+        const val UPDATE_URL = "https://github.com/vietthaiGD/RoboChat/releases/latest/download/Robo.apk"
     }
 }

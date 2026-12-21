@@ -2,7 +2,12 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
+    paths-ignore: ['docs/**']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,9 +21,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Build debug APK
+      - name: Build APK
         run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Rename
+        run: cp app/build/outputs/apk/debug/app-debug.apk Robo.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Robo-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: Robo.apk
+      - name: Publish release (link tải trực tiếp)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v5.2.${{ github.run_number }}" Robo.apk \
+            --title "Robo 5.2.${{ github.run_number }}" \
+            --notes "Tải Robo.apk và cài đè lên bản cũ. Commit: ${{ github.sha }}" \
+            --latest
