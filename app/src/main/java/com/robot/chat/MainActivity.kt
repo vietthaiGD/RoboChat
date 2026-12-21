@@ -69,6 +69,7 @@ class MainActivity : Activity() {
     private val liveUser = StringBuilder()
     private val liveRobot = StringBuilder()
     private val gate = NoiseGate()
+    private var currentModel = ""
     private var robotTurnDone = true
     private var lastActivity = 0L
     private var lastUserTextAt = 0L
@@ -304,7 +305,7 @@ class MainActivity : Activity() {
     private fun bargeIn() = prefs.getBoolean("bargeIn", true)
 
     private fun liveModels(): List<String> {
-        val saved = prefs.getString("liveModel", "").orEmpty()
+        val saved = prefs.getString("liveModel38", "").orEmpty()
         return (listOf(saved).filter { it.isNotBlank() } + LiveSession.DEFAULT_MODELS).distinct()
     }
 
@@ -348,7 +349,12 @@ class MainActivity : Activity() {
     private fun noiseStrength() = prefs.getInt("noise", 1)
 
     private fun liveReady(model: String, variant: Int) {
-        prefs.edit().putString("liveModel", model).apply()
+        prefs.edit().putString("liveModel38", model).apply()
+        currentModel = model
+        if (!isLearning()) {
+            updateHint()
+            hintView.append("\nĐang dùng: $model")
+        }
         gate.reset()
         gate.strength = noiseStrength()
         flushExchange()
@@ -394,6 +400,12 @@ class MainActivity : Activity() {
 
     private fun liveAudioArrived() {
         val now = SystemClock.uptimeMillis()
+        // Đo độ trễ: từ chữ cuối cùng bạn nói tới lúc robot bắt đầu trả lời
+        if (!isLearning() && lastAudioAt < lastUserTextAt && lastUserTextAt > 0) {
+            val sec = (now - lastUserTextAt) / 1000.0
+            updateHint()
+            hintView.append(String.format(java.util.Locale.US, "\n⏱ Robot phản hồi sau %.1f giây · %s", sec, currentModel))
+        }
         lastAudioAt = now
         lastActivity = now
         if (!face.speaking) {

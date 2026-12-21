@@ -107,7 +107,7 @@ const cfg = {
   get model() { return store.get("model", "gemini-2.5-flash"); },
 };
 const VOICES = [["Puck","Puck – nam, vui tươi, tinh nghịch"],["Fenrir","Fenrir – nam, hào hứng"],["Orus","Orus – nam, chắc giọng"],["Charon","Charon – nam, trầm, rõ"],["Enceladus","Enceladus – nam, thoải mái"],["Iapetus","Iapetus – nam, trong trẻo"]];
-const LIVE_MODELS = ["gemini-3.1-flash-live-preview","gemini-2.5-flash-native-audio-preview-12-2025","gemini-2.5-flash-native-audio-preview-09-2025","gemini-4-live","gemini-3.8-live","gemini-live-2.5-flash-preview"];
+const LIVE_MODELS = ["gemini-3.8-live","gemini-3.1-flash-live-preview","gemini-2.5-flash-native-audio-preview-12-2025","gemini-2.5-flash-native-audio-preview-09-2025","gemini-live-2.5-flash-preview"];
 const TEXT_MODELS = ["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-flash-lite-latest","gemini-flash-latest"];
 
 function $(id) { return document.getElementById(id); }
@@ -496,7 +496,7 @@ function liveSetup({ prompt, search, variant, langs, vocab, patient }) {
   if (variant === 0) {
     const tr = {}; if (langs?.length) tr.languageCodes = langs; if (vocab?.length) tr.customVocabulary = vocab.slice(0, 100);
     s.inputAudioTranscription = tr;
-    if (patient) s.realtimeInputConfig = { automaticActivityDetection: { silenceDurationMs: 1000 } };
+    if (patient) s.realtimeInputConfig = { automaticActivityDetection: { silenceDurationMs: 700 } };
   }
   return s;
 }
@@ -626,13 +626,13 @@ function attempts() {
   const langs = cfg.english || isLearning() ? ["en-US", "vi-VN"] : ["vi-VN", "en-US"];
   const o = { prompt: S.prompt, search: !isLearning(), langs, vocab: S.vocab, patient: isLearning() };
   const full = liveSetup({ ...o, variant: 0 }), basic = liveSetup({ ...o, variant: 1 });
-  const saved = store.get("liveModel", ""), models = [...new Set([saved, ...LIVE_MODELS].filter(Boolean))];
+  const saved = store.get("liveModel38", ""), models = [...new Set([saved, ...LIVE_MODELS].filter(Boolean))];
   return [[models[0], full], [models[0], basic], ...models.slice(1).map(m => [m, full]), ...models.slice(1).map(m => [m, basic])];
 }
 function connectLive() {
   const s = new LiveSession({
     ready(model) {
-      store.set("liveModel", model); S.gate.reset(); flushExchange(); S.robotDone = true;
+      store.set("liveModel38", model); S.model = model; if (!isLearning()) { updateHint(); $("bottomBar").innerHTML += "<br>Đang dùng: " + model; } S.gate.reset(); flushExchange(); S.robotDone = true;
       face.mood = "LISTENING"; if (!S.reconnects) setSubtitle("", isLearning() ? "Tớ sẵn sàng rồi!" : cfg.english ? "I'm here! Say something." : "Tớ đây! Nói gì đi nào.");
       S.lastActivity = Date.now(); scheduleIdle();
     },
@@ -649,6 +649,7 @@ function connectLive() {
       setSubtitle(S.user, S.robot);
     },
     audio(pcm, rate) {
+      if (!isLearning() && S.lastAudioAt < S.lastUserAt && S.lastUserAt) { updateHint(); $("bottomBar").innerHTML += `<br>⏱ Robot phản hồi sau ${((Date.now() - S.lastUserAt) / 1000).toFixed(1)} giây · ${S.model}`; }
       S.player.play(pcm, rate); S.lastAudioAt = S.lastActivity = Date.now();
       if (!face.speaking) { face.speaking = true; face.mouthLevel = 0; face.mood = moodFor(S.robot); }
     },

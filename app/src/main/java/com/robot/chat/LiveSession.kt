@@ -149,11 +149,10 @@ class LiveSession(
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
 
         val DEFAULT_MODELS = listOf(
+            "gemini-3.8-live",                 // Google khuyên dùng: độ trễ thấp nhất
             "gemini-3.1-flash-live-preview",
             "gemini-2.5-flash-native-audio-preview-12-2025",
             "gemini-2.5-flash-native-audio-preview-09-2025",
-            "gemini-4-live",
-            "gemini-3.8-live",
             "gemini-live-2.5-flash-preview"
         )
 
@@ -179,7 +178,7 @@ class LiveSession(
                 s.put("inputAudioTranscription", tr)
                 // Chế độ học: cho người học thêm thời gian suy nghĩ giữa câu. Trò chuyện: giữ mặc định (nhạy nhất).
                 if (patient) s.put("realtimeInputConfig", JSONObject().put("automaticActivityDetection",
-                    JSONObject().put("silenceDurationMs", 1000)))
+                    JSONObject().put("silenceDurationMs", 700)))
             }
             return s
         }
