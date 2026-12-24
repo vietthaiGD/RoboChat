@@ -49,6 +49,15 @@
   .mean { color:var(--accent); font-size:16px; margin:6px 0; }
   .tip { color:#9FE3B8; font-size:14px; margin-top:8px; }
   .speak { float:right; font-size:26px; cursor:pointer; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .gcard { height:96px; border-radius:12px; background:#2A3A66; display:flex; align-items:center; justify-content:center; text-align:center; padding:6px; font-size:15px; cursor:pointer; user-select:none; }
+  .gcard.open { background:#3D4F8A; } .gcard.done { background:#1F6B4B; } .gcard.hid { font-size:30px; }
+  .opt-btn { display:block; width:100%; border:0; border-radius:12px; padding:14px; margin:5px 0; background:#2A3A66; color:#fff; font:inherit; font-size:16px; cursor:pointer; }
+  .opt-btn.ok { background:#1F6B4B; } .opt-btn.bad { background:#B03A48; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip { border:0; border-radius:12px; padding:12px 14px; background:#3D4F8A; color:#fff; font:inherit; font-size:16px; cursor:pointer; }
+  .chip.used { visibility:hidden; }
+  .answer { background:var(--card); border-radius:12px; padding:14px; min-height:64px; font-size:19px; }
   .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#333C5C; padding:12px 16px; border-radius:12px; font-size:14px; max-width:90%; display:none; z-index:10; }
 </style>
 </head>
@@ -86,6 +95,16 @@
 <div id="daily" class="screen">
   <div class="top"><button class="back" onclick="openLearn()">←</button></div>
   <div class="scroll" id="dailyList"></div>
+</div>
+
+<!-- ============ TRÒ CHƠI ============ -->
+<div id="games" class="screen">
+  <div class="top"><button class="back" onclick="openLearn()">←</button></div>
+  <div class="scroll" id="gamesList"></div>
+</div>
+<div id="tapgame" class="screen">
+  <div class="top"><button class="back" onclick="openGames()">←</button></div>
+  <div class="scroll"><h1 id="tgTitle"></h1><div id="tgStatus" style="color:var(--accent);margin:4px 0 12px"></div><div id="tgArea"></div></div>
 </div>
 
 <!-- ============ HỘP THOẠI ============ -->
@@ -393,9 +412,12 @@ const prog = {
   get dailyDone() { return store.get("dailyDone", "") === today(); },
   markDailyDone() { store.set("dailyDone", today()); },
   learnedWords() { return store.get("learnedWords", []); },
+  gameBest(id) { return store.get("game_" + id, -1); },
+  saveGameBest(id, sc) { const rec = sc > this.gameBest(id); if (rec) store.set("game_" + id, sc); return rec; },
   addLearnedWords(w) { store.set("learnedWords", [...new Set([...w, ...this.learnedWords()])].slice(0, 400)); },
 };
-let LESSONS = [];
+let LESSONS = [], GAMES = { common: "", games: [] };
+fetch("games.json").then(r => r.json()).then(j => GAMES = j).catch(() => {});
 fetch("curriculum.json").then(r => r.json()).then(j => LESSONS = j.lessons).catch(() => toast("Không tải được giáo trình."));
 function lessonCard(l) {
   return "TỪ VỰNG\n" + l.vocab.map(v => `• ${v.en} – ${v.vi}`).join("\n") +
@@ -588,6 +610,10 @@ function openTalk(mode, lessonId) {
     S.prompt = mode === "lesson" ? P.lesson(l, prog.level, prog.notes, prog.mistakesText(4)) : P.lessonReview(l, prog.level, prog.notes, prog.mistakesText(3), prog.reviewCount(l.id));
     S.vocab = [...new Set([...l.vocab.map(v => v.en), ...l.phrases.map(p => p.en)])];
     title = (mode === "lesson" ? "" : "🔁 Ôn tập ") + `Bài ${l.id}: ${l.title}`; card = lessonCard(l);
+  } else if (mode === "game") {
+    const g = S.game = GAMES.games.find(x => x.id === lessonId); if (!g) return;
+    S.prompt = gamePrompt(g); S.vocab = gameVocab().map(v => v.en); title = `${g.icon} ${g.title}`;
+    const best = prog.gameBest(g.id); card = "LUẬT CHƠI\n" + g.rules + "\n\nKỷ lục của bạn: " + (best < 0 ? "chưa có" : best + " điểm");
   } else if (mode === "daily") {
     const d = S.daily = prog.daily(); if (!d) return;
     S.prompt = P.dailyPractice(d, prog.level); S.vocab = d.words.map(w => w.word); title = "✨ Từ vựng hôm nay";
@@ -686,7 +712,7 @@ function connectLive() {
     },
     robotText(t) {
       S.robotDone = false; S.robot += t; S.lastActivity = Date.now(); face.mood = moodFor(S.robot);
-      if (isLearning() && /bài học hôm nay kết thúc|bài kiểm tra kết thúc/i.test(S.robot)) S.endRequested = true;
+      if (isLearning() && /bài học hôm nay kết thúc|bài kiểm tra kết thúc|trò chơi kết thúc/i.test(S.robot)) S.endRequested = true;
       setSubtitle(S.user, S.robot);
     },
     audio(pcm, rate) {
@@ -741,7 +767,7 @@ function stopTalk() {
 }
 function leaveTalk() {
   if (isLearning() && (S.transcript || S.user)) { finishLearning(); return; }
-  stopTalk(); isLearning() ? openLearn() : show("home");
+  stopTalk(); S.mode === "game" ? openGames() : isLearning() ? openLearn() : show("home");
 }
 
 /* ================================================================
@@ -759,7 +785,7 @@ async function finishLearning() {
   }
   S.finishing = true;
   modal("Robo đang chấm bài…", "Đợi tớ vài giây nhé.", []);
-  const kind = { placement: "Bài kiểm tra trình độ đầu vào", review: "Buổi ôn tập lỗi sai", lessonReview: "Buổi ôn tập phản xạ của bài đã học", daily: "Buổi học từ vựng trong ngày" }[S.mode] || "Bài học";
+  const kind = { placement: "Bài kiểm tra trình độ đầu vào", review: "Buổi ôn tập lỗi sai", lessonReview: "Buổi ôn tập phản xạ của bài đã học", daily: "Buổi học từ vựng trong ngày", game: `Trò chơi luyện nói "${S.game?.title}" (chấm theo mức độ người chơi nói đúng, phản xạ và cố gắng)` }[S.mode] || "Bài học";
   const title = S.lesson ? `Bài ${S.lesson.id}: ${S.lesson.title}` : "";
   try {
     const r = await geminiJSON(P.evaluation(kind, text.slice(-30000), title));
@@ -775,6 +801,7 @@ function showResult(r) {
   if (S.mode === "placement") { if (level) prog.level = level; prog.startLesson = Math.max(1, Math.min(LESSONS.length || 30, +r.start_lesson || 1)); prog.placementDone = true; if (notes) prog.notes = notes; }
   else if (S.mode === "review") { prog.clearMistakes(); if (notes) prog.notes = notes; }
   else if (S.mode === "lessonReview") { prog.markLesson(S.lesson.id, score >= 60, true); if (notes) prog.notes = notes; }
+  else if (S.mode === "game") { if (prog.saveGameBest(S.game.id, score)) toast("🏆 Kỷ lục mới!"); }
   else if (S.mode === "daily") { prog.markDailyDone(); prog.addLearnedWords(S.daily.words.map(w => w.word)); }
   else { prog.saveScore(S.lesson.id, score); prog.markLesson(S.lesson.id, score >= 60, false); if (notes) prog.notes = notes; if (level && !prog.level) prog.level = level; }
   prog.addMistakes(m);
@@ -783,7 +810,7 @@ function showResult(r) {
     : `<b style="font-size:20px">Điểm: ${score}/100 ${score >= 60 ? "✅ Đạt" : "❌ Cần học lại"}</b><br><br>`;
   html += esc(r.summary || "");
   if (m.length) html += "<br><br><b>Lỗi cần nhớ:</b><br>" + m.map(x => `✗ ${esc(x.wrong)}<br>✓ ${esc(x.right)}${x.note ? `<br><span style="color:#8FA0C8">${esc(x.note)}</span>` : ""}`).join("<br><br>");
-  modal(S.mode === "placement" ? "Kết quả kiểm tra" : "Kết quả buổi học", html, [["Xong", () => { closeModal(); openLearn(); }]], true);
+  modal(S.mode === "placement" ? "Kết quả kiểm tra" : S.mode === "game" ? "Kết quả trò chơi" : "Kết quả buổi học", html, [["Xong", () => { closeModal(); openLearn(); }]], true);
 }
 
 /* ================================================================
@@ -796,6 +823,7 @@ function openLearn() {
   let h = `<h1>📚 Học tiếng Anh giao tiếp</h1><div class="sub">Giáo trình 30 bài • từ con số 0 đến A2</div>
     <div class="card"><b>Trình độ: ${esc(prog.level || "Chưa kiểm tra")}</b><div style="color:#C8D0E8;font-size:14px;margin-top:4px">Đã đạt: ${done}/${LESSONS.length} bài • 🔥 Chuỗi: ${prog.streak} ngày</div>
     ${prog.notes ? `<div style="color:#8FA0C8;font-size:13px;margin-top:6px">Robo nhận xét: ${esc(prog.notes)}</div>` : ""}</div>`;
+  h += actBtn("#2A2F66", "🎮 Trò chơi tiếng Anh", "Đoán từ, phản xạ siêu tốc, nối từ, vua phát âm, lật thẻ, xếp câu…", "openGames()");
   h += actBtn("#6B4B1F", "✨ Từ vựng hôm nay" + (prog.dailyDone ? " ✅" : ""), `5 từ thú vị chủ đề "${P.dailyTheme()}", có phiên âm, mẹo nhớ, luyện với Robo.`, "openDaily()");
   if (!prog.placementDone) h += actBtn("#8A4B1F", "🎯 Làm bài kiểm tra đầu vào (khoảng 5 phút)", "Robo hỏi vài câu từ dễ đến khó để xếp bạn vào đúng bài. Nên làm trước khi học.", "openTalk('placement')");
   else { const n = LESSONS[prog.nextLesson(LESSONS.length) - 1]; h += actBtn("#1F6B4B", `▶ Học tiếp: Bài ${n.id} – ${esc(n.title)}`, esc(n.goal), `openTalk('lesson',${n.id})`); }
@@ -853,6 +881,111 @@ function say(i, word) {
   const u = new SpeechSynthesisUtterance(word ? `${w.word}. ${w.example}` : w.example); u.lang = "en-US"; u.rate = 0.85;
   const v = speechSynthesis.getVoices().find(v => v.lang === "en-US"); if (v) u.voice = v;
   speechSynthesis.speak(u);
+}
+
+/* ================================================================
+   TRÒ CHƠI
+   ================================================================ */
+function gameLessons() {
+  const studied = Math.max(0, ...LESSONS.filter(l => prog.score(l.id) >= 0).map(l => l.id));
+  const upTo = Math.max(5, studied, prog.placementDone ? prog.nextLesson(LESSONS.length) : 0);
+  return LESSONS.filter(l => l.id <= upTo);
+}
+const uniqBy = (a, f) => { const seen = new Set(); return a.filter(x => { const k = f(x); if (seen.has(k)) return false; seen.add(k); return true; }); };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function gameVocab() { return uniqBy(gameLessons().flatMap(l => l.vocab), v => v.en.toLowerCase()); }
+function gamePhrases() { return uniqBy(gameLessons().flatMap(l => l.phrases), p => p.en.toLowerCase()); }
+function gamePrompt(g) {
+  const common = GAMES.common.replace("{LEVEL}", prog.level || "A0-A1")
+    .replace("{VOCAB}", shuffle(gameVocab()).slice(0, 30).map(v => `${v.en} (${v.vi})`).join("; "))
+    .replace("{PHRASES}", shuffle(gamePhrases()).slice(0, 12).map(p => `${p.en} = ${p.vi}`).join("; "));
+  return P.TUTOR + "\n\n" + common + "\n\n" + g.prompt;
+}
+function openGames() {
+  stopTalk();
+  if (!LESSONS.length || !GAMES.games.length) { setTimeout(openGames, 300); return; }
+  const card = (g, color) => { const b = prog.gameBest(g.id);
+    return `<div class="card" style="background:${color};cursor:pointer" onclick="startGame('${g.id}')"><div class="row"><b class="t" style="font-size:18px">${g.icon} ${esc(g.title)}</b>${b >= 0 ? `<span style="color:var(--accent)">🏆 ${b}</span>` : ""}</div><div style="color:#DDE4F5;font-size:14px;margin-top:4px">${esc(g.desc)}</div></div>`; };
+  $("gamesList").innerHTML = `<h1>🎮 Trò chơi tiếng Anh</h1><div class="sub">Từ vựng lấy từ những bài bạn đã học</div>
+    <div class="unit">🎤 Chơi bằng giọng nói với Robo</div>${GAMES.games.filter(g => g.kind === "voice").map(g => card(g, "#2A2F66")).join("")}
+    <div class="unit">👆 Chơi chạm (không cần mạng, không tốn lượt AI)</div>${GAMES.games.filter(g => g.kind === "tap").map(g => card(g, "#1F4F4B")).join("")}`;
+  show("games");
+}
+function startGame(id) {
+  const g = GAMES.games.find(x => x.id === id);
+  if (g.kind === "voice") { openTalk("game", id); return; }
+  $("tgTitle").textContent = `${g.icon} ${g.title}`; show("tapgame"); TG.id = id;
+  ({ match: tgMatch, listen: tgListen, scramble: tgScramble })[id]();
+}
+const TG = { id: "" };
+function speakEn(t) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.85; const v = speechSynthesis.getVoices().find(v => v.lang === "en-US"); if (v) u.voice = v; speechSynthesis.speak(u); }
+function tgDone(score, summary, again) {
+  prog.markStudied(); const rec = prog.saveGameBest(TG.id, score);
+  modal(rec ? "🏆 Kỷ lục mới!" : "🎉 Hoàn thành!", `<b style="font-size:20px">Điểm: ${score}/100</b><br>${esc(summary)}<br>Kỷ lục của bạn: ${prog.gameBest(TG.id)}`,
+    [["Thoát", () => { closeModal(); openGames(); }], ["Chơi lại", () => { closeModal(); again(); }]], true);
+}
+// --- Lật thẻ ghép cặp ---
+function tgMatch() {
+  const words = shuffle(gameVocab()).slice(0, 6);
+  const cards = shuffle(words.flatMap((w, i) => [{ pair: i, label: w.en, en: true }, { pair: i, label: w.vi, en: false }]));
+  let first = null, busy = false, moves = 0, matched = 0; const t0 = Date.now();
+  const area = $("tgArea"); area.innerHTML = `<div class="grid3">${cards.map((c, i) => `<div class="gcard hid" data-i="${i}">?</div>`).join("")}</div>`;
+  const st = () => $("tgStatus").textContent = `Đã ghép: ${matched}/6 • Lượt lật: ${moves}`; st();
+  const draw = (c, el) => { el.className = "gcard" + (c.done ? " done" : c.open ? " open" : " hid"); el.textContent = c.open || c.done ? c.label : "?"; };
+  area.querySelectorAll(".gcard").forEach(el => el.onclick = () => {
+    const c = cards[+el.dataset.i]; if (busy || c.open || c.done) return;
+    c.open = true; c.el = el; draw(c, el);
+    if (!first) { first = c; if (c.en) speakEn(c.label); return; }
+    moves++; const f = first; first = null;
+    if (f.pair === c.pair) { f.done = c.done = true; draw(f, f.el); draw(c, el); matched++; speakEn(f.en ? f.label : c.label); st();
+      if (matched === 6) setTimeout(() => { const sec = Math.round((Date.now() - t0) / 1000); tgDone(Math.max(10, Math.min(100, 100 - (moves - 6) * 5 - Math.floor(sec / 4))), `Ghép xong 6 cặp sau ${moves} lượt lật, ${sec} giây.`, tgMatch); }, 600);
+    } else { busy = true; st(); setTimeout(() => { f.open = c.open = false; draw(f, f.el); draw(c, el); busy = false; }, 800); }
+  });
+}
+// --- Nghe và chọn nghĩa ---
+function tgListen() {
+  const pool = gameVocab(), qs = shuffle(pool).slice(0, 10); let i = 0, score = 0;
+  const next = () => {
+    const q = qs[i], area = $("tgArea"); let answered = false;
+    $("tgStatus").textContent = `Câu ${i + 1}/${qs.length} • Điểm: ${score}`;
+    const opts = shuffle([...shuffle([...new Set(pool.map(v => v.vi).filter(v => v !== q.vi))]).slice(0, 3), q.vi]);
+    area.innerHTML = `<button class="opt-btn" style="background:#3D2F6B;font-size:20px;text-align:center" id="tgAgain">🔊 Nghe lại</button>
+      <div style="color:#C8D0E8;margin:14px 0 6px">Từ bạn nghe được nghĩa là gì?</div>${opts.map((o, k) => `<button class="opt-btn" data-k="${k}">${esc(o)}</button>`).join("")}<div id="tgReveal" style="margin-top:10px"></div>`;
+    $("tgAgain").onclick = () => speakEn(q.en); speakEn(q.en);
+    area.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+      if (answered) return; answered = true; const right = opts[+b.dataset.k] === q.vi; if (right) score += 10;
+      b.classList.add(right ? "ok" : "bad"); $("tgReveal").textContent = (right ? "✅ Chính xác! " : `❌ Đáp án: ${q.vi}. `) + "Từ: " + q.en;
+      $("tgStatus").textContent = `Câu ${i + 1}/${qs.length} • Điểm: ${score}`;
+      setTimeout(() => { i++; if (i >= qs.length) tgDone(score, `Bạn nghe đúng ${score / 10}/${qs.length} từ.`, tgListen); else next(); }, right ? 900 : 1800);
+    });
+  };
+  next();
+}
+// --- Xếp câu ---
+function tgScramble() {
+  const list = shuffle(gamePhrases().filter(p => { const n = p.en.split(" ").length; return n >= 3 && n <= 9 && !p.en.includes("…") && !p.en.includes("/"); })).slice(0, 6);
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]/g, "").replace(/\s+/g, " ").trim();
+  let i = 0, score = 0;
+  const next = () => {
+    const ph = list[i], words = shuffle(ph.en.split(" ").filter(Boolean)); let built = [], miss = 0;
+    $("tgStatus").textContent = `Câu ${i + 1}/${list.length} • Điểm: ${score}`;
+    const area = $("tgArea");
+    area.innerHTML = `<div style="color:#C8D0E8;font-size:14px">Xếp thành câu tiếng Anh có nghĩa:</div><div style="color:var(--accent);font-size:18px;font-weight:700;margin:4px 0 12px">“${esc(ph.vi)}”</div>
+      <div class="answer" id="tgAns">…</div><div class="chips">${words.map((w, k) => `<button class="chip" data-k="${k}">${esc(w)}</button>`).join("")}</div>
+      <div class="link" style="text-align:center;margin-top:14px" id="tgReset">↺ Xếp lại</div>`;
+    const chips = [...area.querySelectorAll(".chip")], ans = $("tgAns");
+    const reset = () => { built = []; ans.textContent = "…"; chips.forEach(c => c.classList.remove("used")); };
+    $("tgReset").onclick = reset;
+    chips.forEach(c => c.onclick = () => {
+      if (c.classList.contains("used")) return; c.classList.add("used"); built.push(words[+c.dataset.k]); ans.textContent = built.join(" ");
+      if (built.length < words.length) return;
+      if (norm(built.join(" ")) === norm(ph.en)) {
+        const pts = Math.max(5, 20 - miss * 5); score += pts; ans.textContent = `✅ ${ph.en} (+${pts})`; speakEn(ph.en);
+        setTimeout(() => { i++; if (i >= list.length) tgDone(Math.min(100, Math.round(score * 100 / (list.length * 20))), `Bạn xếp đúng ${list.length} câu.`, tgScramble); else next(); }, 1600);
+      } else { miss++; ans.textContent = "❌ Chưa đúng, thử lại nhé!"; setTimeout(reset, 1100); }
+    });
+  };
+  next();
 }
 
 /* ================================================================

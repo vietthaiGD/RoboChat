@@ -220,6 +220,14 @@ class Progress(ctx: Context) {
         prefs.edit().putString("learnedWords", JSONArray(all).toString()).apply()
     }
 
+    // ----- Kỷ lục trò chơi -----
+    fun gameBest(id: String): Int = prefs.getInt("game_$id", -1)
+    fun saveGameBest(id: String, score: Int): Boolean {
+        val isRecord = score > gameBest(id)
+        if (isRecord) prefs.edit().putInt("game_$id", score).apply()
+        return isRecord
+    }
+
     fun reset() = prefs.edit().clear().apply()
 
     companion object {
@@ -299,6 +307,8 @@ Trả về DUY NHẤT một JSON với các khóa:
 "level": trình độ ước lượng theo CEFR: "A0", "A1", "A2", "B1" hoặc "B2",
 "start_lesson": (chỉ quan trọng với bài kiểm tra đầu vào) số bài 1-30 nên bắt đầu trong giáo trình 30 bài giao tiếp A0→A2 (bài 1-5 làm quen, 6-10 đời sống, 11-15 ăn uống mua sắm, 16-20 du lịch, 21-25 kể chuyện quá khứ/tương lai, 26-30 giao tiếp thực tế),
 "notes": 1-2 câu tiếng Việt về điểm mạnh, điểm yếu để gia sư lưu ý cho các buổi sau."""
+
+    fun tutor(): String = TUTOR
 
     fun today(): String = SimpleDateFormat("dd/MM/yyyy", Locale("vi", "VN")).format(Date())
 

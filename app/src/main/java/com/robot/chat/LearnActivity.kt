@@ -63,6 +63,10 @@ class LearnActivity : Activity() {
             "5 từ thú vị chủ đề \"${TeachPrompts.dailyTheme()}\", có phiên âm, mẹo nhớ, luyện với Robo.", 0xFF6B4B1F.toInt()
         ) { startActivity(Intent(this, DailyActivity::class.java)) })
 
+        list.addView(action("🎮  Trò chơi tiếng Anh", "Đoán từ, phản xạ siêu tốc, nối từ, vua phát âm, lật thẻ, xếp câu…", 0xFF2A2F66.toInt()) {
+            startActivity(Intent(this, GamesActivity::class.java))
+        })
+
         if (!progress.placementDone) {
             list.addView(action("🎯  Làm bài kiểm tra đầu vào (khoảng 5 phút)",
                 "Robo hỏi vài câu từ dễ đến khó để xếp bạn vào đúng bài. Nên làm trước khi học.", 0xFF8A4B1F.toInt()) {

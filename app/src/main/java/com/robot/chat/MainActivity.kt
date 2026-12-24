@@ -85,7 +85,8 @@ class MainActivity : Activity() {
     private var finishing = false
     private lateinit var progress: Progress
     private fun isLearning() = mode == MODE_LESSON || mode == MODE_PLACEMENT || mode == MODE_REVIEW ||
-        mode == MODE_LESSON_REVIEW || mode == MODE_DAILY
+        mode == MODE_LESSON_REVIEW || mode == MODE_DAILY || mode == MODE_GAME
+    private var gameDef: GameDef? = null
     private var dailyJson: org.json.JSONObject? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -106,6 +107,14 @@ class MainActivity : Activity() {
                     vocabulary = (it.vocab.map { p -> p.first } + it.phrases.map { p -> p.first }).distinct()
                 }
                 if (lesson == null) mode = MODE_CHAT
+            }
+            MODE_GAME -> {
+                gameDef = Games.def(this, intent.getStringExtra(EXTRA_GAME) ?: "")
+                val g = gameDef
+                if (g == null) mode = MODE_CHAT else {
+                    teachPrompt = Games.prompt(this, g, progress)
+                    vocabulary = Games.vocab(this, progress).map { it.first }
+                }
             }
             MODE_DAILY -> {
                 dailyJson = progress.dailyWords()
@@ -148,6 +157,7 @@ class MainActivity : Activity() {
                     MODE_PLACEMENT -> "Kiểm tra trình độ đầu vào"
                     MODE_REVIEW -> "Ôn tập lỗi sai"
                     MODE_DAILY -> "✨ Từ vựng hôm nay"
+                    MODE_GAME -> "${gameDef?.icon} ${gameDef?.title}"
                     MODE_LESSON_REVIEW -> "🔁 Ôn tập Bài ${lesson?.id}: ${lesson?.title}"
                     else -> "Bài ${lesson?.id}: ${lesson?.title}"
                 }
@@ -156,6 +166,7 @@ class MainActivity : Activity() {
         root.addView(face, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         val cardText = when {
             mode == MODE_DAILY -> dailyJson?.let { TeachPrompts.dailyCard(it) }
+            mode == MODE_GAME -> gameDef?.let { "LUẬT CHƠI\n" + it.rules + "\n\nKỷ lục của bạn: " + progress.gameBest(it.id).let { b -> if (b < 0) "chưa có" else "$b điểm" } }
             else -> lesson?.card()
         }
         cardText?.let { ct ->
@@ -800,7 +811,7 @@ class MainActivity : Activity() {
 
     private fun isEndPhrase(text: String): Boolean {
         val t = text.lowercase()
-        return "bài học hôm nay kết thúc" in t || "bài kiểm tra kết thúc" in t
+        return "bài học hôm nay kết thúc" in t || "bài kiểm tra kết thúc" in t || "trò chơi kết thúc" in t
     }
 
     private fun flushExchange() {
@@ -839,6 +850,7 @@ class MainActivity : Activity() {
             MODE_REVIEW -> "Buổi ôn tập lỗi sai"
             MODE_LESSON_REVIEW -> "Buổi ôn tập phản xạ của bài đã học"
             MODE_DAILY -> "Buổi học từ vựng trong ngày"
+            MODE_GAME -> "Trò chơi luyện nói \"${gameDef?.title}\" (chấm theo mức độ người chơi nói đúng, phản xạ và cố gắng)"
             else -> "Bài học"
         }
         val title = lesson?.let { "Bài ${it.id}: ${it.title}" }.orEmpty()
@@ -881,6 +893,9 @@ class MainActivity : Activity() {
                 lesson?.let { progress.markLessonStudied(it.id, score >= 60, isReview = true) }
                 if (notes.isNotEmpty()) progress.learnerNotes = notes
             }
+            MODE_GAME -> {
+                gameDef?.let { if (progress.saveGameBest(it.id, score)) Toast.makeText(this, "🏆 Kỷ lục mới!", Toast.LENGTH_LONG).show() }
+            }
             MODE_DAILY -> {
                 progress.markDailyDone()
                 dailyJson?.let { progress.addLearnedWords(TeachPrompts.dailyWordList(it)) }
@@ -915,7 +930,7 @@ class MainActivity : Activity() {
             }
         }
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle(if (mode == MODE_PLACEMENT) "Kết quả kiểm tra" else "Kết quả buổi học")
+            .setTitle(when (mode) { MODE_PLACEMENT -> "Kết quả kiểm tra"; MODE_GAME -> "Kết quả trò chơi"; else -> "Kết quả buổi học" })
             .setMessage(sb.toString().trim())
             .setCancelable(false)
             .setPositiveButton("Xong") { _, _ -> finish() }
@@ -1085,6 +1100,8 @@ class MainActivity : Activity() {
         const val MODE_SETTINGS = "settings"
         const val MODE_LESSON_REVIEW = "lessonReview"
         const val MODE_DAILY = "daily"
+        const val MODE_GAME = "game"
+        const val EXTRA_GAME = "game"
         private val BG = 0xFF0B1020.toInt()
     }
 }

@@ -37,6 +37,14 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".GamesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".TapGameActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".LearnActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
