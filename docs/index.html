@@ -30,6 +30,8 @@
   #subtitle { height:170px; overflow-y:auto; text-align:center; font-size:21px; line-height:1.35; padding:8px 18px; }
   #subtitle .heard { color:#8FA0C8; font-size:15px; display:block; margin-bottom:4px; }
   #bottomBar { padding:10px 14px 16px; text-align:center; color:#7A86A8; font-size:13px; }
+  #micBtn { margin:4px 16px 8px; padding:18px; border-radius:30px; text-align:center; font-weight:700; font-size:18px; background:#1F6B4B; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none; cursor:pointer; display:none; }
+  #micBtn.rec { background:#B03A48; } #micBtn.wait { background:#6B5B1F; }
   #bottomBar.endbtn { background:var(--line); color:#fff; font-size:16px; padding:15px; cursor:pointer; }
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:9; padding:16px; }
   .modal.on { display:flex; }
@@ -70,6 +72,7 @@
   <canvas class="face" id="talkFace"></canvas>
   <div id="lessonCard"></div>
   <div id="subtitle"></div>
+  <div id="micBtn">🎤 Nhấn giữ để nói</div>
   <div id="bottomBar"></div>
 </div>
 
@@ -104,6 +107,7 @@ const cfg = {
   get voice() { return store.get("voice", "Puck"); },
   get noise() { return store.get("noise", 1); },
   get bargeIn() { return store.get("bargeIn", true); },
+  get hold() { return store.get("talkMode", 0) === 0; },
   get model() { return store.get("model", "gemini-2.5-flash"); },
 };
 const VOICES = [["Puck","Puck – nam, vui tươi, tinh nghịch"],["Fenrir","Fenrir – nam, hào hứng"],["Orus","Orus – nam, chắc giọng"],["Charon","Charon – nam, trầm, rõ"],["Enceladus","Enceladus – nam, thoải mái"],["Iapetus","Iapetus – nam, trong trẻo"]];
@@ -485,7 +489,7 @@ class Player {
    GEMINI LIVE (trò chuyện thời gian thực)
    ================================================================ */
 const LIVE_URL = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
-function liveSetup({ prompt, search, variant, langs, vocab, patient }) {
+function liveSetup({ prompt, search, variant, langs, vocab, patient, manual }) {
   const s = {
     generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.voice } } } },
     systemInstruction: { parts: [{ text: prompt }] },
@@ -496,8 +500,11 @@ function liveSetup({ prompt, search, variant, langs, vocab, patient }) {
   if (variant === 0) {
     const tr = {}; if (langs?.length) tr.languageCodes = langs; if (vocab?.length) tr.customVocabulary = vocab.slice(0, 100);
     s.inputAudioTranscription = tr;
-    if (patient) s.realtimeInputConfig = { automaticActivityDetection: { silenceDurationMs: 700 } };
   }
+  const aad = {};
+  if (manual) aad.disabled = true; // nhấn giữ để nói: app tự báo bắt đầu/kết thúc lượt nói
+  else if (variant === 0) { aad.prefixPaddingMs = 300; if (patient) aad.silenceDurationMs = 700; }
+  if (Object.keys(aad).length) s.realtimeInputConfig = { automaticActivityDetection: aad };
   return s;
 }
 
@@ -538,6 +545,10 @@ class LiveSession {
     const u8 = new Uint8Array(int16.buffer); let bin = ""; for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
     this.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(bin), mimeType: "audio/pcm;rate=16000" } } }));
   }
+  json(o) { if (this.ready && this.ws?.readyState === 1) this.ws.send(JSON.stringify(o)); }
+  activityStart() { this.json({ realtimeInput: { activityStart: {} } }); }
+  activityEnd() { this.json({ realtimeInput: { activityEnd: {} } }); }
+  text(t) { this.json({ clientContent: { turns: [{ role: "user", parts: [{ text: t }] }], turnComplete: true } }); }
   close() { this.closedByUser = true; this.ready = false; try { this.ws?.close(); } catch (e) {} this.ws = null; }
 }
 
@@ -588,10 +599,13 @@ function openTalk(mode, lessonId) {
   if (isLearning()) { bar.className = "endbtn"; bar.textContent = "⏹  Kết thúc buổi học và chấm điểm"; bar.onclick = finishLearning; }
   else { bar.className = ""; bar.onclick = toggleEnglish; updateHint(); }
   face.mood = "SLEEPING"; face.speaking = false;
-  setSubtitle("", isLearning() ? "Chạm vào tớ để bắt đầu buổi học nhé!" : english ? "Hey! I'm Robo. Tap me and let's chat." : "Ê, tớ là Robo đây! Chạm vào tớ để tán gẫu nhé.");
+  mic.style.display = cfg.hold ? "block" : "none"; micIdle();
+  setSubtitle("", cfg.hold ? (isLearning() ? "Đợi tớ tí, rồi giữ nút micro để trả lời nhé!" : english ? "Hold the mic button and talk to me!" : "Giữ nút micro bên dưới để nói với tớ nhé!")
+    : isLearning() ? "Chạm vào tớ để bắt đầu buổi học nhé!" : english ? "Hey! I'm Robo. Tap me and let's chat." : "Ê, tớ là Robo đây! Chạm vào tớ để tán gẫu nhé.");
   show("talk");
+  if (cfg.hold) startTalk(); // kết nối sẵn để giữ nút là nghe được ngay
 }
-function updateHint() { $("bottomBar").innerHTML = `Chế độ: <b>${cfg.english ? "Luyện tiếng Anh" : "Tiếng Việt"}</b> (chạm để đổi)<br>Chạm robot để nói / dừng`; }
+function updateHint() { $("bottomBar").innerHTML = `Chế độ: <b>${cfg.english ? "Luyện tiếng Anh" : "Tiếng Việt"}</b> (chạm để đổi)<br>${cfg.hold ? "Giữ nút micro để nói • chạm robot để dừng" : "Chạm robot để nói / dừng"}`; }
 function toggleEnglish() { stopTalk(); store.set("english", !cfg.english); S.prompt = P.chat(cfg.english); updateHint(); setSubtitle("", cfg.english ? "English mode on! Tap me and let's chat." : "Đã về chế độ tiếng Việt. Chạm vào tớ để tán gẫu nào!"); }
 function setSubtitle(user, robot) {
   const el = $("subtitle"); const u = cleanHeard((user || "").trim());
@@ -600,8 +614,33 @@ function setSubtitle(user, robot) {
 }
 $("talkFace").onclick = () => S.active ? stopTalk() : startTalk();
 
+/* ----- Nhấn giữ để nói ----- */
+const mic = $("micBtn");
+function micIdle() { mic.className = ""; mic.textContent = "🎤 Nhấn giữ để nói"; }
+function pressMic() {
+  if (!S.active || !S.live?.ready) { S.pressedEarly = true; mic.className = "wait"; mic.textContent = "⏳ Đang kết nối… giữ tiếp nhé"; if (!S.active) startTalk(); return; }
+  beginHold();
+}
+function beginHold() {
+  S.pressedEarly = false; S.player?.flush(); face.speaking = false; face.mouthLevel = -1;
+  S.live.activityStart(); S.holding = true; face.mood = "LISTENING";
+  mic.className = "rec"; mic.textContent = "🔴 Đang nghe… thả tay khi nói xong"; S.lastActivity = Date.now();
+}
+function releaseMic() {
+  S.pressedEarly = false;
+  if (!S.holding) { micIdle(); return; }
+  S.holding = false; const now = Date.now();
+  S.tailUntil = S.releasedAt = now + 300; S.lastUserAt = S.lastActivity = now;
+  face.mood = "THINKING"; micIdle();
+  const live = S.live; setTimeout(() => { if (S.live === live) live?.activityEnd(); }, 330);
+}
+mic.addEventListener("pointerdown", e => { e.preventDefault(); mic.setPointerCapture?.(e.pointerId); pressMic(); });
+["pointerup", "pointercancel"].forEach(ev => mic.addEventListener(ev, e => { e.preventDefault(); releaseMic(); }));
+mic.addEventListener("contextmenu", e => e.preventDefault());
+
 async function startTalk() {
   if (S.active) return;
+  S.manual = cfg.hold; S.holding = false;
   S.active = true; S.reconnects = 0; S.user = ""; S.robot = ""; S.robotDone = true;
   face.mood = "THINKING"; setSubtitle("", "Đợi tớ khởi động tí…");
   // Tạo bộ phát ngay trong lúc chạm (trình duyệt chỉ cho phát âm thanh sau thao tác của người dùng)
@@ -624,7 +663,7 @@ async function startTalk() {
 }
 function attempts() {
   const langs = cfg.english || isLearning() ? ["en-US", "vi-VN"] : ["vi-VN", "en-US"];
-  const o = { prompt: S.prompt, search: !isLearning(), langs, vocab: S.vocab, patient: isLearning() };
+  const o = { prompt: S.prompt, search: !isLearning(), langs, vocab: S.vocab, patient: isLearning(), manual: S.manual };
   const full = liveSetup({ ...o, variant: 0 }), basic = liveSetup({ ...o, variant: 1 });
   const saved = store.get("liveModel38", ""), models = [...new Set([saved, ...LIVE_MODELS].filter(Boolean))];
   return [[models[0], full], [models[0], basic], ...models.slice(1).map(m => [m, full]), ...models.slice(1).map(m => [m, basic])];
@@ -635,11 +674,13 @@ function connectLive() {
       store.set("liveModel38", model); S.model = model; if (!isLearning()) { updateHint(); $("bottomBar").innerHTML += "<br>Đang dùng: " + model; } S.gate.reset(); flushExchange(); S.robotDone = true;
       face.mood = "LISTENING"; if (!S.reconnects) setSubtitle("", isLearning() ? "Tớ sẵn sàng rồi!" : cfg.english ? "I'm here! Say something." : "Tớ đây! Nói gì đi nào.");
       S.lastActivity = Date.now(); scheduleIdle();
+      if (S.manual) { if (S.pressedEarly) beginHold(); else micIdle(); }
+      if (isLearning() && !S.reconnects && !S.holding) s.text("(Người học đã sẵn sàng. Hãy chủ động chào và bắt đầu ngay.)");
     },
     userText(t) {
       if (S.robotDone) { flushExchange(); S.robotDone = false; }
       S.user += t; S.lastUserAt = S.lastActivity = Date.now();
-      if (!face.speaking) face.mood = "LISTENING";
+      if (!face.speaking) face.mood = S.manual && !S.holding ? "THINKING" : "LISTENING";
       setSubtitle(S.user, S.robot);
       setTimeout(() => { if (S.active && S.lastAudioAt < S.lastUserAt && !S.player?.playing && Date.now() - S.lastUserAt >= 800) face.mood = "THINKING"; }, 850);
     },
@@ -649,7 +690,8 @@ function connectLive() {
       setSubtitle(S.user, S.robot);
     },
     audio(pcm, rate) {
-      if (!isLearning() && S.lastAudioAt < S.lastUserAt && S.lastUserAt) { updateHint(); $("bottomBar").innerHTML += `<br>⏱ Robot phản hồi sau ${((Date.now() - S.lastUserAt) / 1000).toFixed(1)} giây · ${S.model}`; }
+      const ref = S.manual ? S.releasedAt : S.lastUserAt;
+      if (!isLearning() && S.lastAudioAt < ref && ref) { updateHint(); $("bottomBar").innerHTML += `<br>⏱ Robot phản hồi sau ${(Math.max(0, Date.now() - ref) / 1000).toFixed(1)} giây · ${S.model}`; }
       S.player.play(pcm, rate); S.lastAudioAt = S.lastActivity = Date.now();
       if (!face.speaking) { face.speaking = true; face.mouthLevel = 0; face.mood = moodFor(S.robot); }
     },
@@ -668,6 +710,7 @@ function onMic(pcm) {
   const rms = Math.sqrt(sum / pcm.length);
   if (!face.speaking) face.level = Math.min(1, rms / 3000);
   const live = S.live; if (!live) return;
+  if (S.manual) { if (S.holding || Date.now() < S.tailUntil) live.send(pcm); return; }
   const robotTalking = !!S.player?.playing;
   if (!cfg.bargeIn && robotTalking) { live.send(new Int16Array(pcm.length)); return; }
   for (const c of S.gate.process(pcm, rms, robotTalking)) live.send(c);
@@ -690,7 +733,7 @@ function flushExchange() {
   S.user = ""; S.robot = "";
 }
 function stopTalk() {
-  S.active = false; clearTimeout(S.idleTimer);
+  S.active = false; clearTimeout(S.idleTimer); S.holding = false; S.pressedEarly = false; micIdle();
   S.live?.close(); S.live = null;
   if (S.mic) { S.mic.stream.getTracks().forEach(t => t.stop()); S.mic.ctx.close(); S.mic = null; }
   S.player?.close(); S.player = null;
@@ -829,6 +872,7 @@ function openSettings() {
     <label>Chế độ trò chuyện</label>${radios("sEn", [[false, "Tiếng Việt"], [true, "Luyện nói tiếng Anh"]], cfg.english)}
     <label>Giọng robot</label><select id="sVoice">${VOICES.map(([v, t]) => `<option value="${v}" ${v === cfg.voice ? "selected" : ""}>${t}</option>`).join("")}</select>
     <label>Lọc tiếng ồn</label>${radios("sNoise", [[0, "Nhẹ – nhạy nhất"], [1, "Vừa – chỉ chặn ồn khi robot đang nói (khuyên dùng)"], [2, "Mạnh – nơi ồn ào, chặn ồn cả lúc nghe"]], cfg.noise)}
+    <label>Cách nói chuyện</label>${radios("sTalk", [[0, "Nhấn giữ nút micro để nói (ghi đủ lời, phản hồi nhanh nhất)"], [1, "Tự động nghe, rảnh tay (phải chờ khoảng lặng)"]], store.get("talkMode", 0))}
     <label class="opt"><input type="checkbox" id="sBarge" ${cfg.bargeIn ? "checked" : ""}> Cho phép nói chen ngắt lời robot</label>
     <div class="actions"><button onclick="closeModal()">Hủy</button><button class="primary" onclick="saveSettings()">Lưu</button></div>`;
   $("modal").classList.add("on");
@@ -839,6 +883,7 @@ function saveSettings() {
   store.set("voice", $("sVoice").value);
   store.set("noise", +(document.querySelector('input[name="sNoise"]:checked')?.value || 1));
   store.set("bargeIn", $("sBarge").checked);
+  store.set("talkMode", +(document.querySelector('input[name="sTalk"]:checked')?.value || 0));
   closeModal(); toast("Đã lưu"); if ($("talk").classList.contains("on") && !isLearning()) { stopTalk(); openTalk("chat"); }
 }
 if (!cfg.key) setTimeout(openSettings, 400);

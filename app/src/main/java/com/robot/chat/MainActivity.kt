@@ -170,8 +170,30 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)).apply { setMargins(dp(12), 0, dp(12), 0) })
         }
         root.addView(subtitle, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(if (isLearning()) 150 else 200)))
+        micButton = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(18), dp(16), dp(18))
+            visibility = if (holdMode()) android.view.View.VISIBLE else android.view.View.GONE
+        }
+        setMicIdle()
+        root.addView(micButton, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { setMargins(dp(16), dp(4), dp(16), dp(8)) })
         root.addView(hintView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
+
+        micButton.setOnTouchListener { v, ev ->
+            when (ev.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> { pressMic(); true }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    if (ev.actionMasked == android.view.MotionEvent.ACTION_UP) v.performClick()
+                    releaseMic(); true
+                }
+                else -> true
+            }
+        }
 
         face.setOnClickListener { if (active) stopConversation() else startConversation() }
         face.setOnLongClickListener { showSettings(); true }
@@ -210,7 +232,10 @@ class MainActivity : Activity() {
         liveMic = LiveMic(
             onChunk = { pcm, rms ->
                 val s = live
-                if (s != null) {
+                if (s != null && liveManual) {
+                    // Nhấn giữ: chỉ gửi khi đang giữ nút (và thêm 0,3 giây sau khi thả để không mất chữ cuối)
+                    if (holding || SystemClock.uptimeMillis() < tailUntil) s.sendAudio(pcm)
+                } else if (s != null) {
                     val robotTalking = stream.playing
                     val out = gate.process(pcm, rms, robotTalking)
                     if (!liveBargeIn && robotTalking) s.sendAudio(ByteArray(pcm.size))
@@ -236,6 +261,12 @@ class MainActivity : Activity() {
             else -> "Ê, tớ là Robo đây! Chạm vào tớ để tán gẫu nhé."
         }
         if (apiKey().isBlank() || mode == MODE_SETTINGS) showSettings()
+        else if (holdMode() && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            // Kết nối sẵn để lúc bạn giữ nút là robot nghe được ngay
+            main.postDelayed({ if (!active && !isFinishing) startConversation() }, 300)
+        }
+        if (holdMode()) subtitle.text = if (isLearning()) "Đợi tớ tí, rồi giữ nút micro để trả lời nhé!" else
+            if (english()) "Hold the mic button and talk to me!" else "Giữ nút micro bên dưới để nói với tớ nhé!"
     }
 
     private fun updateHint() {
@@ -248,7 +279,8 @@ class MainActivity : Activity() {
             return
         }
         hintView.text = (if (english()) "Chế độ: Luyện tiếng Anh" else "Chế độ: Tiếng Việt") +
-            " (chạm để đổi)\nChạm robot để nói • Nhấn giữ robot để cài đặt"
+            " (chạm để đổi)\n" + (if (holdMode()) "Giữ nút micro để nói • Nhấn giữ robot để cài đặt"
+            else "Chạm robot để nói • Nhấn giữ robot để cài đặt")
     }
 
     // ---------------- Giọng đọc dự phòng của máy ----------------
@@ -309,7 +341,76 @@ class MainActivity : Activity() {
         return (listOf(saved).filter { it.isNotBlank() } + LiveSession.DEFAULT_MODELS).distinct()
     }
 
+    // ----- Nhấn giữ để nói -----
+
+    private lateinit var micButton: TextView
+    @Volatile private var liveManual = false
+    @Volatile private var holding = false
+    @Volatile private var tailUntil = 0L
+    private var pressedBeforeReady = false
+    private var releasedAt = 0L
+
+    private fun holdMode() = prefs.getInt("talkMode", 0) == 0
+
+    private fun micStyle(text: String, color: Int) {
+        micButton.text = text
+        micButton.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(30).toFloat()
+            setColor(color)
+        }
+    }
+
+    private fun setMicIdle() = micStyle("🎤  Nhấn giữ để nói", 0xFF1F6B4B.toInt())
+
+    private fun pressMic() {
+        if (!active) {
+            pressedBeforeReady = true
+            micStyle("⏳  Đang kết nối… giữ tiếp nhé", 0xFF6B5B1F.toInt())
+            startConversation()
+            return
+        }
+        val s = live
+        if (s == null || !s.ready) {
+            pressedBeforeReady = true
+            micStyle("⏳  Đang kết nối… giữ tiếp nhé", 0xFF6B5B1F.toInt())
+            return
+        }
+        beginHold(s)
+    }
+
+    private fun beginHold(s: LiveSession) {
+        pressedBeforeReady = false
+        stream.flush()
+        face.speaking = false
+        face.mouthLevel = -1f
+        s.sendActivityStart()
+        holding = true
+        face.mood = RobotFaceView.Mood.LISTENING
+        micStyle("🔴  Đang nghe… thả tay khi nói xong", 0xFFB03A48.toInt())
+        lastActivity = SystemClock.uptimeMillis()
+    }
+
+    private fun releaseMic() {
+        pressedBeforeReady = false
+        if (!holding) {
+            setMicIdle()
+            return
+        }
+        holding = false
+        val now = SystemClock.uptimeMillis()
+        tailUntil = now + 300
+        releasedAt = now + 300
+        lastUserTextAt = now
+        lastActivity = now
+        face.mood = RobotFaceView.Mood.THINKING
+        setMicIdle()
+        val s = live
+        main.postDelayed({ if (live === s) s?.sendActivityEnd() }, 330)
+    }
+
     private fun startLive() {
+        liveManual = holdMode()
+        holding = false
         face.mood = RobotFaceView.Mood.THINKING
         face.speaking = false
         subtitle.text = if (english()) "Waking up…" else "Đợi tớ khởi động tí…"
@@ -329,7 +430,8 @@ class MainActivity : Activity() {
     private fun liveAttempts(): List<Pair<String, org.json.JSONObject>> {
         val langs = if (english() || isLearning()) listOf("en-US", "vi-VN") else listOf("vi-VN", "en-US")
         fun setup(variant: Int) = LiveSession.buildSetup(
-            voice(), english(), teachPrompt, !isLearning(), variant, langs, vocabulary, patient = isLearning()
+            voice(), english(), teachPrompt, !isLearning(), variant, langs, vocabulary,
+            patient = isLearning(), manual = liveManual
         )
         val full = setup(0)
         val basic = setup(1)
@@ -357,6 +459,13 @@ class MainActivity : Activity() {
         }
         gate.reset()
         gate.strength = noiseStrength()
+        if (liveManual) {
+            if (pressedBeforeReady) live?.let { beginHold(it) } else setMicIdle()
+        }
+        // Buổi học: robot chủ động mở đầu, không chờ người học nói trước
+        if (isLearning() && reconnects == 0 && !pressedBeforeReady && !holding) {
+            live?.sendText("(Người học đã sẵn sàng. Hãy chủ động chào và bắt đầu ngay.)")
+        }
         flushExchange()
         liveUser.clear()
         liveRobot.clear()
@@ -379,7 +488,7 @@ class MainActivity : Activity() {
         val now = SystemClock.uptimeMillis()
         lastUserTextAt = now
         lastActivity = now
-        if (!face.speaking) face.mood = RobotFaceView.Mood.LISTENING
+        if (!face.speaking) face.mood = if (liveManual && !holding) RobotFaceView.Mood.THINKING else RobotFaceView.Mood.LISTENING
         renderLive()
         val mySession = session
         main.postDelayed({
@@ -401,8 +510,9 @@ class MainActivity : Activity() {
     private fun liveAudioArrived() {
         val now = SystemClock.uptimeMillis()
         // Đo độ trễ: từ chữ cuối cùng bạn nói tới lúc robot bắt đầu trả lời
-        if (!isLearning() && lastAudioAt < lastUserTextAt && lastUserTextAt > 0) {
-            val sec = (now - lastUserTextAt) / 1000.0
+        val ref = if (liveManual) releasedAt else lastUserTextAt
+        if (!isLearning() && lastAudioAt < ref && ref > 0) {
+            val sec = (now - ref).coerceAtLeast(0) / 1000.0
             updateHint()
             hintView.append(String.format(java.util.Locale.US, "\n⏱ Robot phản hồi sau %.1f giây · %s", sec, currentModel))
         }
@@ -509,6 +619,9 @@ class MainActivity : Activity() {
     }
 
     private fun cleanupLive() {
+        holding = false
+        pressedBeforeReady = false
+        if (::micButton.isInitialized) setMicIdle()
         liveMic.stop()
         live?.close()
         live = null
@@ -875,6 +988,11 @@ class MainActivity : Activity() {
             noiseGroup.addView(RadioButton(this).apply { id = 3000 + i; text = t })
         }
         noiseGroup.check(3000 + noiseStrength())
+        val talkGroup = RadioGroup(this)
+        listOf("Nhấn giữ nút micro để nói (ghi đủ lời, phản hồi nhanh nhất)", "Tự động nghe, rảnh tay (phải chờ khoảng lặng)").forEachIndexed { i, t ->
+            talkGroup.addView(RadioButton(this).apply { id = 4000 + i; text = t })
+        }
+        talkGroup.check(4000 + prefs.getInt("talkMode", 0))
         val bargeBox = CheckBox(this).apply {
             text = "Cho phép nói chen ngắt lời robot (phát loa ngoài kiểu cuộc gọi; tắt nếu robot tự ngắt lời mình)"
             isChecked = bargeIn()
@@ -884,6 +1002,8 @@ class MainActivity : Activity() {
         box.addView(keyInput)
         box.addView(label("Chế độ"))
         box.addView(modeGroup)
+        box.addView(label("Cách nói chuyện"))
+        box.addView(talkGroup)
         box.addView(label("Tốc độ"))
         box.addView(liveBox)
         box.addView(bargeBox)
@@ -908,8 +1028,10 @@ class MainActivity : Activity() {
                     .putBoolean("live", liveBox.isChecked)
                     .putBoolean("bargeIn", bargeBox.isChecked)
                     .putInt("noise", (noiseGroup.checkedRadioButtonId - 3000).coerceIn(0, 2))
+                    .putInt("talkMode", (talkGroup.checkedRadioButtonId - 4000).coerceIn(0, 1))
                     .apply()
                 liveUnavailable = false
+                micButton.visibility = if (holdMode()) android.view.View.VISIBLE else android.view.View.GONE
                 stopConversation()
                 gemini = null
                 applyTtsLanguage()

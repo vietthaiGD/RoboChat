@@ -137,6 +137,25 @@ class LiveSession(
         socket.send(msg.toString())
     }
 
+    /** Gửi một lời nhắc dạng chữ (người dùng không thấy) để robot nói trước. */
+    fun sendText(text: String) {
+        if (!ready) return
+        val turn = JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", text)))
+        ws?.send(JSONObject().put("clientContent", JSONObject().put("turns", JSONArray().put(turn)).put("turnComplete", true)).toString())
+    }
+
+    /** Nhấn giữ để nói: báo bắt đầu lượt nói (robot đang nói sẽ dừng lại). */
+    fun sendActivityStart() {
+        if (!ready) return
+        ws?.send(JSONObject().put("realtimeInput", JSONObject().put("activityStart", JSONObject())).toString())
+    }
+
+    /** Nhấn giữ để nói: báo đã nói xong, robot trả lời ngay. */
+    fun sendActivityEnd() {
+        if (!ready) return
+        ws?.send(JSONObject().put("realtimeInput", JSONObject().put("activityEnd", JSONObject())).toString())
+    }
+
     fun close() {
         closedByUser = true
         ready = false
@@ -168,7 +187,8 @@ class LiveSession(
             variant: Int = 0,
             languages: List<String> = emptyList(),
             vocabulary: List<String> = emptyList(),
-            patient: Boolean = false
+            patient: Boolean = false,
+            manual: Boolean = false
         ): JSONObject {
             val s = baseSetup(voice, english, promptOverride, search).put("_variant", variant)
             if (variant == 0) {
@@ -176,10 +196,16 @@ class LiveSession(
                 if (languages.isNotEmpty()) tr.put("languageCodes", JSONArray(languages))
                 if (vocabulary.isNotEmpty()) tr.put("customVocabulary", JSONArray(vocabulary.take(100)))
                 s.put("inputAudioTranscription", tr)
-                // Chế độ học: cho người học thêm thời gian suy nghĩ giữa câu. Trò chuyện: giữ mặc định (nhạy nhất).
-                if (patient) s.put("realtimeInputConfig", JSONObject().put("automaticActivityDetection",
-                    JSONObject().put("silenceDurationMs", 700)))
             }
+            val aad = JSONObject()
+            if (manual) {
+                // Nhấn giữ để nói: app tự báo lúc bắt đầu/kết thúc lời nói, không chờ khoảng lặng
+                aad.put("disabled", true)
+            } else if (variant == 0) {
+                aad.put("prefixPaddingMs", 300) // giữ lại đầu câu, không bị mất chữ đầu
+                if (patient) aad.put("silenceDurationMs", 700)
+            }
+            if (aad.length() > 0) s.put("realtimeInputConfig", JSONObject().put("automaticActivityDetection", aad))
             return s
         }
 
